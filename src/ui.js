@@ -302,7 +302,9 @@ function plan(message = "") {
  }).join("");
 
  const warns = engine.warnings();
- $("reuse").hidden = !s.lastPlan?.length;
+ const availSet = new Set(main.concat(folded));
+ const canReuse = !!(s.lastPlan?.some((id, i) => id && availSet.has(id) && valid(id, i)));
+ $("reuse").hidden = !canReuse;
  $("unpick").hidden = !s.pick && slotFirst === null;
  const pickDesc = s.pick ? engine.cardDesc(s.pick) : "";
  const tipText = s.err || message || (warns.length ? "⚠ " + warns.join(" ") : (s.pick ? pickDesc : slotFirst !== null ? "为" + TIMES[slotFirst] + "选择一项日程。" : "安排上午、下午各一件事，也可以留白。"));
@@ -735,7 +737,7 @@ document.addEventListener("keydown", e => {
  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
  const dir = e.key === "ArrowRight" ? "1" : "-1";
  if ($("notebook").open) { if (!bookScrollMode) act("book", dir); }
- else if (mode === "plan") act("change", dir);
+ else if (mode === "plan") { if (pageCount > 1) act("change", dir); else return; }
  else if (mode !== "intro") move(dir === "1" ? "forward" : "prev");
  e.preventDefault();
 });

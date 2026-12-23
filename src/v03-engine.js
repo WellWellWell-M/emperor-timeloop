@@ -669,7 +669,7 @@ function createEngine() {
   return out.map(l => {
    let text = l.text
     .replace("朕昨夜已经死过一回了吧？", `朕已经死过${deathStr}回了吧？`)
-    .replace("没什么异样……哦，对了，午膳的鱼不太新鲜。", "“他有一日午膳吃的鱼不大新鲜，旁的倒想不出有什么异样。”");
+    .replace("没什么异样……哦，对了，午膳的鱼不太新鲜。", "他有一日午膳吃的鱼不大新鲜，旁的倒想不出有什么异样。");
    return text === l.text ? l : { ...l, text };
   });
  }
@@ -1349,7 +1349,7 @@ function createEngine() {
    }
 
    if (id === "archive") {
-    const lines = normalizeSpeakers(cloneLines("E14-01", { time: timeLabel, place: "study", duet: true }), curF.named, "E14-01");
+    const lines = normalizeSpeakers(cloneLines("E14-01", { time: timeLabel, place: "study", duet: false }), curF.named, "E14-01");
     s.mem.add("archive");
     s.f.archive = true;
     const trialReadyNow = curF.observation && !s.seen.announcedCards.has("trial");
@@ -1570,7 +1570,7 @@ function createEngine() {
     d.fatherInPalace = true;
     const isRepeat = s.seen.k13Played;
     const headKey = has("court") ? "E16-01::COURT" : "E16-01::A";
-    let lines = cloneLines(headKey, { time: "上午", place: "study", duet: true })
+    let lines = cloneLines(headKey, { time: "上午", place: "study", duet: false })
      .concat(cloneLines("E16-01::WAIT", { time: "上午", place: "chamber", duet: true }));
     const arrivedStart = lines.length;
     if (!isRepeat) {
@@ -2147,7 +2147,7 @@ function createEngine() {
     let lines = cloneLines("E14-00::共同记忆确认后的当夜", { time: "日暮", place: duskPlace, shade: "dusk", duet: true })
      .concat(cloneLines(obsKey, { time: "酉时", place: duskPlace, shade: "night", duet: true }));
     if (d.wentOut) {
-     lines = lines.map(l => ({ ...l, text: l.text.replaceAll("寝殿", "别苑").replaceAll("御案", "案桌") }));
+     lines = lines.map(l => ({ ...l, text: l.text.replaceAll("寝殿", "别苑") }));
     }
     if (!lines.some(l => l.text.includes("驾崩"))) {
      lines = lines.concat(cloneLines("G::通用日暮", { place: duskPlace }).slice(-1));
