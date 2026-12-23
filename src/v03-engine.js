@@ -215,7 +215,9 @@ function createEngine() {
   morningStartF: makeDefaultF(),
   morningStartNamed: false,
   morningStartLeaveAsked: false,
-  morningStartPardonAsked: false
+  morningStartPardonAsked: false,
+  preMorningSave: null,
+  preRunSave: null
  };
 
  function has(k) { return s.mem.has(k); }
@@ -1765,6 +1767,23 @@ function createEngine() {
     ]);
     pushScene(scenes, "K17", "清晨", "清晨", stampedK17, { afterDone: true });
 
+    // Blackout title-card transition between K17 (八月初九) and silent locked Round 1 flashback schedule
+    const fbIntroLine = {
+     speaker: "",
+     text: "八月初八 · 第一回",
+     place: "chamber",
+     time: "",
+     shade: "blackout",
+     cue: "fall",
+     focus: "none",
+     duet: false
+    };
+    const stampedFbIntro = stampScene([fbIntroLine], curF, curToday, baseHistCount + 1, [], {
+     hideRecord: true,
+     header: { headerDate: "八月初八", headerLimit: "第一回 · 回溯", headerBroken: false }
+    });
+    pushScene(scenes, "flashback_intro", "", "", stampedFbIntro, { afterDone: true, isFlashback: true });
+
     // docs/30 §3.9: Fixed read-only flashback schedule page between K17 and K18
     const fbPlanLine = {
      speaker: "",
@@ -2526,18 +2545,22 @@ function createEngine() {
     s.err = "";
     return;
    case "run":
+    s.preRunSave = serializeCore();
     runDay();
     return;
    case "next":
+    s.preRunSave = null;
     s.round += 1;
     s.slots = [null, null];
     s.pick = null;
     s.err = "";
+    s.preMorningSave = serializeCore();
     s.morningScenes = buildMorningScenes();
     if (s.morningScenes.length) {
      s.morningDone = false;
      s.phase = "morning";
     } else {
+     s.preMorningSave = null;
      s.morningDone = true;
      s.phase = "plan";
      recordFirstSeenForPlan();
@@ -2547,9 +2570,153 @@ function createEngine() {
  }
 
  function finishMorning() {
+  s.preMorningSave = null;
   s.morningDone = true;
   s.phase = "plan";
   recordFirstSeenForPlan();
+ }
+
+ function serializeCore() {
+  return {
+   round: s.round,
+   done: s.done,
+   mem: [...s.mem],
+   f: cloneF(s.f),
+   r2SawDocDinner: s.r2SawDocDinner,
+   priorDoctorAtDusk: s.priorDoctorAtDusk,
+   seen: {
+    named: s.seen.named,
+    leaveAsked: s.seen.leaveAsked,
+    pardonAsked: s.seen.pardonAsked,
+    k12Played: s.seen.k12Played,
+    deepConfirmed: s.seen.deepConfirmed,
+    rescueEver: s.seen.rescueEver,
+    k13Played: s.seen.k13Played,
+    pardonEverSucceeded: s.seen.pardonEverSucceeded,
+    mealEver: s.seen.mealEver,
+    chessEver: s.seen.chessEver,
+    fatherCoreLunchRead: s.seen.fatherCoreLunchRead,
+    pardonEchoPlayed: s.seen.pardonEchoPlayed,
+    announcedCards: [...s.seen.announcedCards],
+    social: [...s.seen.social]
+   },
+   firstSeenRound: { ...s.firstSeenRound },
+   firstSeenSocialVer: { ...s.firstSeenSocialVer },
+   pending: { ...s.pending },
+   morningLedger: s.morningLedger.map(row => [...row]),
+   prevPardonLate: s.prevPardonLate,
+   prevPardonFailReason: s.prevPardonFailReason,
+   prevRescueNoTreatHint: s.prevRescueNoTreatHint,
+   prevMissedFatherHint: s.prevMissedFatherHint,
+   isFirstEndgamePlan: s.isFirstEndgamePlan,
+   endgamePlanCount: s.endgamePlanCount,
+   slots: s.slots.map(x => (x ? { id: x.id, root: x.root } : null)),
+   showFolded: s.showFolded,
+   prevEnd: s.prevEnd,
+   lastPlan: s.lastPlan ? [...s.lastPlan] : null,
+   history: s.history.map(([title, rows]) => [title, Array.isArray(rows) ? rows.map(r => [...r]) : rows])
+  };
+ }
+
+ function restoreCore(d) {
+  if (!d || typeof d !== "object" || typeof d.round !== "number" || d.round < 2) return false;
+  s.round = d.round;
+  s.done = !!d.done;
+  s.mem = new Set(Array.isArray(d.mem) ? d.mem : []);
+  s.f = { ...makeDefaultF(), ...(d.f || {}) };
+  s.r2SawDocDinner = !!d.r2SawDocDinner;
+  s.priorDoctorAtDusk = !!d.priorDoctorAtDusk;
+  const ds = d.seen || {};
+  s.seen = {
+   named: !!ds.named,
+   leaveAsked: !!ds.leaveAsked,
+   pardonAsked: !!ds.pardonAsked,
+   k12Played: !!ds.k12Played,
+   deepConfirmed: !!ds.deepConfirmed,
+   rescueEver: !!ds.rescueEver,
+   k13Played: !!ds.k13Played,
+   pardonEverSucceeded: !!ds.pardonEverSucceeded,
+   mealEver: !!ds.mealEver,
+   chessEver: !!ds.chessEver,
+   fatherCoreLunchRead: !!ds.fatherCoreLunchRead,
+   pardonEchoPlayed: !!ds.pardonEchoPlayed,
+   announcedCards: new Set(Array.isArray(ds.announcedCards) ? ds.announcedCards : []),
+   social: new Set(Array.isArray(ds.social) ? ds.social : [])
+  };
+  s.firstSeenRound = { ...(d.firstSeenRound || {}) };
+  s.firstSeenSocialVer = { ...(d.firstSeenSocialVer || {}) };
+  s.pending = {
+   r2DoctorDusk: null,
+   askNextMorning: false,
+   firstObsHadDoctor: false,
+   trialNextMorning: false,
+   leaveNextMorning: false,
+   deepConfirmNextMorning: false,
+   dawnReveal: false,
+   k12NextMorning: false,
+   prevRescueNoTreat: false,
+   ...(d.pending || {})
+  };
+  s.morningLedger = Array.isArray(d.morningLedger) ? d.morningLedger.map(r => [...r]) : [];
+  s.prevPardonLate = !!d.prevPardonLate;
+  s.prevPardonFailReason = typeof d.prevPardonFailReason === "string" ? d.prevPardonFailReason : "";
+  s.prevRescueNoTreatHint = !!d.prevRescueNoTreatHint;
+  s.prevMissedFatherHint = !!d.prevMissedFatherHint;
+  s.isFirstEndgamePlan = !!d.isFirstEndgamePlan;
+  s.endgamePlanCount = typeof d.endgamePlanCount === "number" ? d.endgamePlanCount : 0;
+  const avail = availableSet();
+  s.slots = [0, 1].map(i => {
+   const sl = Array.isArray(d.slots) ? d.slots[i] : null;
+   return sl && sl.id && avail.has(sl.id) && ACTIONS[sl.id] ? { id: sl.id, root: i } : null;
+  });
+  s.showFolded = !!d.showFolded;
+  s.prevEnd = typeof d.prevEnd === "string" ? d.prevEnd : "";
+  s.lastPlan = Array.isArray(d.lastPlan) ? [d.lastPlan[0] || null, d.lastPlan[1] || null] : null;
+  s.history = Array.isArray(d.history) ? d.history.map(([t, rows]) => [t, Array.isArray(rows) ? rows.map(r => [...r]) : rows]) : [];
+  s.pick = null;
+  s.err = "";
+  s.scenes = [];
+  s.morningScenes = [];
+  s.preMorningSave = null;
+  s.preRunSave = null;
+  return true;
+ }
+
+ function exportSave() {
+  if (s.done || s.phase === "intro") return null;
+  if (s.phase === "morning" && s.preMorningSave) {
+   return { v: 1, savedPhase: "morning", round: s.round, data: s.preMorningSave };
+  }
+  if (s.phase === "read" && s.preRunSave) {
+   return { v: 1, savedPhase: "plan", round: s.round, data: s.preRunSave };
+  }
+  if (s.phase === "plan") {
+   return { v: 1, savedPhase: "plan", round: s.round, data: serializeCore() };
+  }
+  return null;
+ }
+
+ function importSave(payload) {
+  if (!payload || payload.v !== 1 || !payload.data) return false;
+  if (payload.savedPhase !== "plan" && payload.savedPhase !== "morning") return false;
+  if (!restoreCore(payload.data)) return false;
+  if (payload.savedPhase === "morning") {
+   s.preMorningSave = serializeCore();
+   s.morningScenes = buildMorningScenes();
+   if (s.morningScenes.length) {
+    s.morningDone = false;
+    s.phase = "morning";
+   } else {
+    s.preMorningSave = null;
+    s.morningDone = true;
+    s.phase = "plan";
+    recordFirstSeenForPlan();
+   }
+  } else {
+   s.morningDone = true;
+   s.phase = "plan";
+  }
+  return true;
  }
 
  return {
@@ -2569,7 +2736,9 @@ function createEngine() {
   reuse,
   getNotebook,
   act,
-  finishMorning
+  finishMorning,
+  exportSave,
+  importSave
  };
 }
 

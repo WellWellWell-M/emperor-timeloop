@@ -5,7 +5,7 @@
 const TIMES = EmperorV03Engine.TIMES;
 const $ = id => document.getElementById(id);
 function isFlashbackChapter(c) {
- return !!(c && (c.key === "K18" || c.key === "flashback_plan" || c.isFlashbackPlan || c.isFlashback));
+ return !!(c && (c.key === "K18" || c.key === "flashback_intro" || c.key === "flashback_plan" || c.isFlashbackPlan || c.isFlashback));
 }
 function isInFlashbackAudioMute() {
  return mode === "read" && isFlashbackChapter(chapters[chapter]);
@@ -80,7 +80,7 @@ function view(newMode) {
  }
  updateHeaderLimit();
  syncNoteHints();
- if (mode === "intro") { audioMood = "dawn"; window.lmaScene?.("intro"); }
+ if (mode === "intro") { syncCoverSaveUI(); audioMood = "dawn"; window.lmaScene?.("intro"); }
  if (mode === "plan") { audioMood = "ink"; window.lmaScene?.("plan"); }
  if (mode === "prologue") { audioMood = "dawn"; window.lmaScene?.("read"); }
  if (mode === "end") { audioMood = "morrow"; window.lmaScene?.("end"); }
@@ -93,6 +93,67 @@ function focus(k, v) {
 let bookScrollMode = true;
 let seenFactMaxRev = new Map();
 let unreadSnapshot = new Set();
+
+const SAVE_KEY = "emperor_timeloop_v05b_save_v1";
+
+function getStore() {
+ try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
+}
+
+function readSavedState() {
+ const store = getStore();
+ if (!store) return null;
+ try {
+  const raw = store.getItem(SAVE_KEY);
+  if (!raw) return null;
+  const parsed = JSON.parse(raw);
+  if (!parsed || parsed.v !== 1 || !parsed.engine || !parsed.engine.data) return null;
+  return parsed;
+ } catch {
+  return null;
+ }
+}
+
+function clearProgress() {
+ const store = getStore();
+ if (!store) return;
+ try { store.removeItem(SAVE_KEY); } catch {}
+}
+
+function saveProgress() {
+ const store = getStore();
+ if (!store) return;
+ if (engine.state.done) { clearProgress(); return; }
+ const engSave = engine.exportSave?.();
+ if (!engSave) return;
+ try {
+  store.setItem(SAVE_KEY, JSON.stringify({
+   v: 1,
+   ts: Date.now(),
+   engine: engSave,
+   seenFactMaxRev: [...seenFactMaxRev.entries()]
+  }));
+ } catch {}
+}
+
+function syncCoverSaveUI() {
+ const saved = readSavedState();
+ const contBtn = $("continueBtn");
+ const contLbl = $("continueLabel");
+ const proBtn = $("prologueBtn");
+ const proLbl = $("prologueLabel");
+ if (!contBtn || !proBtn) return;
+ const hasSave = !!(saved && saved.engine && typeof saved.engine.round === "number");
+ contBtn.hidden = !hasSave;
+ contBtn.classList.toggle("is-continue", hasSave);
+ if (hasSave && contLbl) {
+  contLbl.textContent = "继续轮回 · 第" + saved.engine.round + "回";
+ }
+ proBtn.classList.toggle("as-secondary", hasSave);
+ if (proLbl) {
+  proLbl.textContent = hasSave ? "重新开启轮回" : "开启轮回";
+ }
+}
 
 function esc(str) {
  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -173,6 +234,7 @@ function chooseSection(key) {
    if (x[2]) seenFactMaxRev.set(x[2], Math.max(seenFactMaxRev.get(x[2]) || 0, x[3]));
   }
   syncNoteHints();
+  saveProgress();
   bookToday = nb.today || [];
  } else {
   unreadSnapshot = new Set();
@@ -199,6 +261,7 @@ function openPlan() {
  slotFirst = null;
  view("plan");
  plan();
+ saveProgress();
  $("planTitle").focus({ preventScroll: true });
 }
 
@@ -235,8 +298,7 @@ function plan(message = "") {
   const disabled = taken.includes(a.group || id);
   const incompat = !disabled && slotFirst !== null && !valid(id, slotFirst);
   const cls = "action" + (meta.isQuick ? " quick" : "") + (meta.leisure ? " is-leisure" : "") + (incompat ? " is-incompat" : "");
-  const badge = meta.leisure ? '<i class="tag-leisure">闲暇</i>' : "";
-  return '<button class="' + cls + '" data-do="choose" data-id="' + id + '" aria-pressed="' + (s.pick === id) + '" draggable="' + !disabled + '" title="' + esc(desc) + '" ' + (disabled ? "disabled" : "") + '><div class="act-head"><b>' + esc(a.name) + '</b><span>' + badge + esc(meta.quick) + '</span></div><small>' + esc(desc) + '</small></button>';
+  return '<button class="' + cls + '" data-do="choose" data-id="' + id + '" aria-pressed="' + (s.pick === id) + '" draggable="' + !disabled + '" title="' + esc(desc) + '" ' + (disabled ? "disabled" : "") + '><div class="act-head"><b>' + esc(a.name) + '</b><span>' + esc(meta.quick) + '</span></div><small>' + esc(desc) + '</small></button>';
  }).join("");
 
  const warns = engine.warnings();
@@ -264,6 +326,7 @@ function placeAt(t, id) {
  slotFirst = null;
  const ok = engine.place(t, id);
  plan();
+ if (ok) saveProgress();
  sound(ok ? "se-place" : "se-error");
  focus("slot", t);
 }
@@ -284,7 +347,7 @@ function syncStageAudio(c, line) {
  const f = snap && snap.f;
  const today = snap && snap.today;
  let nextMood = "ink";
- if (c.key === "K18" || c.key === "flashback_plan" || c.isFlashbackPlan || c.isFlashback) {
+ if (isFlashbackChapter(c)) {
   nextMood = "silent";
  } else if (c.key === "K17" && f && f.won) {
   nextMood = "morrow";
@@ -444,12 +507,14 @@ function move(action) {
   }
   if (mode === "read") {
    if (state().done) {
+    clearProgress();
     restart(true);
     return;
    }
    engine.act("next");
    sound("se-dawn");
    if (state().phase === "morning") {
+    saveProgress();
     startScene("morning", state().morningScenes);
     return;
    }
@@ -465,6 +530,7 @@ function move(action) {
 
 function restart(skipConfirm = false) {
  if (!skipConfirm && mode !== "intro" && !confirm("重新开始，清除已记下的事情？")) return;
+ clearProgress();
  engine = EmperorV03Engine.createEngine();
  seenFactMaxRev = new Map();
  unreadSnapshot = new Set();
@@ -482,7 +548,33 @@ function restart(skipConfirm = false) {
 function act(k, v) {
  const s = state();
  switch (k) {
+  case "continue": {
+   const saved = readSavedState();
+   if (!saved || !saved.engine) { syncCoverSaveUI(); return; }
+   const nextEngine = EmperorV03Engine.createEngine();
+   if (!nextEngine.importSave(saved.engine)) {
+    clearProgress();
+    syncCoverSaveUI();
+    return;
+   }
+   engine = nextEngine;
+   seenFactMaxRev = new Map(Array.isArray(saved.seenFactMaxRev) ? saved.seenFactMaxRev : []);
+   unreadSnapshot = new Set();
+   bookToday = [];
+   chapters = [];
+   book = [];
+   slotFirst = null;
+   sound("se-page");
+   if (state().phase === "morning" && state().morningScenes.length) {
+    startScene("morning", state().morningScenes);
+   } else {
+    openPlan();
+   }
+   return;
+  }
   case "prologue": {
+   if (readSavedState() && !confirm("重新开启轮回，清除当前进度？")) return;
+   clearProgress();
    engine = EmperorV03Engine.createEngine();
    seenFactMaxRev = new Map();
    unreadSnapshot = new Set();
@@ -493,6 +585,7 @@ function act(k, v) {
    return;
   }
   case "legacy":
+   clearProgress();
    engine = EmperorV03Engine.createEngine();
    seenFactMaxRev = new Map();
    unreadSnapshot = new Set();
@@ -560,7 +653,7 @@ function act(k, v) {
     focus(k, v);
     return;
    }
-   if (s.slots[+v]) { slotFirst = null; engine.remove(+v); sound("se-clear"); }
+   if (s.slots[+v]) { slotFirst = null; engine.remove(+v); saveProgress(); sound("se-clear"); }
    else { slotFirst = slotFirst === +v ? null : +v; s.err = ""; sound("se-pick"); }
    plan();
    if (slotFirst !== null) $("actionTitle").focus();
@@ -590,6 +683,7 @@ function act(k, v) {
    slotFirst = null;
    const n = engine.reuse();
    plan(n ? "已沿用昨日安排的 " + n + " 项日程。" : "没有可直接沿用的事项。");
+   if (n) saveProgress();
    sound(n ? "se-place" : "se-clear");
    return;
   }
@@ -597,6 +691,7 @@ function act(k, v) {
    slotFirst = null;
    engine.act("clear");
    plan();
+   saveProgress();
    sound("se-clear");
    return;
   case "run":
@@ -604,6 +699,8 @@ function act(k, v) {
    slotFirst = null;
    sound("se-run");
    engine.act("run");
+   if (state().done) clearProgress();
+   else saveProgress();
    startScene("read", state().scenes);
    return;
  }
@@ -655,6 +752,31 @@ document.addEventListener("drop", e => {
   if (Object.hasOwn(ACTION, id)) placeAt(+a.dataset.id, id);
  }
 });
+function preloadWebStageImages() {
+ if (typeof Image === "undefined" || !document.querySelector?.('link[rel="stylesheet"]')) return;
+ const urls = [
+  "assets/stage/chamber.webp",
+  "assets/stage/study.webp",
+  "assets/stage/room.webp",
+  "assets/stage/garden.webp",
+  "assets/stage/street.webp",
+  "assets/stage/live/zhao_neutral.webp",
+  "assets/stage/live/qing_neutral.webp"
+ ];
+ const run = () => {
+  for (const url of urls) {
+   const img = new Image();
+   img.src = url;
+  }
+ };
+ if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+  window.requestIdleCallback(run, { timeout: 2500 });
+ } else if (typeof setTimeout === "function") {
+  setTimeout(run, 1200);
+ }
+}
+
 window.addEventListener("resize", () => { if (mode === "plan") plan(); });
 view("intro");
+preloadWebStageImages();
 })();

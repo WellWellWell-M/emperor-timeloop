@@ -10,6 +10,9 @@
 <meta property="og:description" content="天下共主 · 生死未卜。在不断重来的八月初八里，查清酉时大限的真相。">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0d196' stroke-width='1.6'%3E%3Crect width='24' height='24' rx='5' fill='%230e2526' stroke='none'/%3E%3Cpath d='M14.5 6.2a6.2 6.2 0 1 0 3.3 11.1 5.2 5.2 0 0 1-3.3-11.1Z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/stage/chess.webp">
+<link rel="preload" as="image" href="assets/stage/cp.webp">
+<link rel="preload" as="image" href="assets/stage/title.webp">
 </head>
 <body data-phase="intro">
 <svg class="symbols" aria-hidden="true">
@@ -35,14 +38,15 @@
 <main>
 <section id="intro">
  <div class="cast" aria-hidden="true">
-  <div class="dial"><i>卯</i><i>辰</i><i>巳</i><i>午</i><i>未</i><i>申</i></div>
+  <div class="dial"><i>卯</i><i>辰</i><i>巳</i><i class="fateful">午</i><i>未</i><i>申</i><i class="fateful">酉</i></div>
   <div class="actor couple"></div>
  </div>
  <div class="cover">
-  <h1 id="introTitle" tabindex="-1"><img class="title-art" src="assets/stage/title.png" alt="陛下今日又驾崩了"></h1>
+  <h1 id="introTitle" tabindex="-1"><img class="title-art" src="assets/stage/title.webp" alt="陛下今日又驾崩了"></h1>
   <div class="motto"><i></i>天下共主 · 生死未卜<i></i></div>
   <div class="menu">
-   <button class="primary begin" data-do="prologue">开启轮回<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+   <button id="continueBtn" class="primary begin" data-do="continue" hidden><span id="continueLabel">继续轮回</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+   <button id="prologueBtn" class="primary begin" data-do="prologue"><span id="prologueLabel">开启轮回</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
  </div>
 </section>
