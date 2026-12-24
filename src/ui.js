@@ -152,7 +152,7 @@ function clearProgress() {
 function saveProgress() {
  const store = getStore();
  if (!store) return;
- if (engine.state.done) { clearProgress(); return; }
+ if (engine.state.done) return;
  const engSave = engine.exportSave?.();
  if (!engSave) return;
  const payload = {
@@ -917,8 +917,7 @@ function act(k, v) {
    slotFirst = null;
    sound("se-run");
    engine.act("run");
-   if (state().done) clearProgress();
-   else saveProgress();
+   if (!state().done) saveProgress();
    startScene("read", state().scenes);
    return;
  }

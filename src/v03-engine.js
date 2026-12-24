@@ -907,6 +907,7 @@ function createEngine() {
    const st = socialStage(s.mem);
    const sceneKey = id === "meal" ? `walk_${slotIdx}` : `chess_${slotIdx}`;
    let lines = [];
+   let socialAudioMood = null;
    let ledgerText = id === "meal" ? "与青葙一道往御花园散步。" : "与青葙下了一局棋。";
 
    if (id === "meal") {
@@ -918,6 +919,7 @@ function createEngine() {
      } else {
       lines = cloneLines("E17-01::walk_D_missed", { time: timeLabel, duet: true });
       s.seen.social.add("walk_D_missed");
+      socialAudioMood = "truth";
      }
      d.talkedAfterTruth = true;
     } else if (st === "D") {
@@ -930,11 +932,13 @@ function createEngine() {
      } else {
       lines = cloneLines("E17-01::walk_D_missed", { time: timeLabel, duet: true });
       s.seen.social.add("walk_D_missed");
+      socialAudioMood = "truth";
      }
     } else if (st === "C") {
      if (d.pardonFailedToday) {
       lines = cloneLines("E17-01::walk_C_pardon_fail", { time: timeLabel, duet: true });
       s.seen.social.add("walk_C_pardon_fail");
+      socialAudioMood = "truth";
      } else if (d.pardon) {
       if (!s.seen.social.has("walk_C_pardon")) {
        lines = cloneLines("E17-01::walk_C_pardon", { time: timeLabel, duet: true });
@@ -976,6 +980,7 @@ function createEngine() {
      } else {
       lines = cloneLines("E17-02::chess_D_missed", { time: timeLabel, place, duet: true });
       s.seen.social.add("chess_D_missed");
+      socialAudioMood = "truth";
      }
      if (wasFirstChess) lines = chessInv().concat(lines);
      d.talkedAfterTruth = true;
@@ -1001,6 +1006,7 @@ function createEngine() {
       lines = cloneLines("E17-02::chess_D_missed", { time: timeLabel, place, duet: true });
       if (wasFirstChess) lines = chessInv().concat(lines);
       s.seen.social.add("chess_D_missed");
+      socialAudioMood = "truth";
      }
     } else if (st === "C") {
      if (d.pardonFailedToday) {
@@ -1014,6 +1020,7 @@ function createEngine() {
        ];
       }
       s.seen.social.add("chess_C_pardon_fail");
+      socialAudioMood = "truth";
      } else if (d.pardon) {
       if (!s.seen.social.has("chess_C_pardon")) {
        lines = cloneLines("E17-02::C·当天赦免确已办成且她回宫之后", { time: timeLabel, place, duet: true });
@@ -1050,6 +1057,9 @@ function createEngine() {
    }
 
    lines = normalizeSpeakers(lines, curF.named, sceneKey);
+   if (socialAudioMood) {
+    for (let i = 0; i < lines.length; i++) lines[i].audioMood = socialAudioMood;
+   }
    ledger.push([timeLabel, ledgerText]);
    const stamped = stampScene(lines, curF, curToday, baseHistCount);
    pushScene(scenes, sceneKey, timeLabel, title, stamped);
@@ -1193,6 +1203,7 @@ function createEngine() {
     lines = normalizeSpeakers(lines, curF.named, "E12-03");
     // docs/28 §1.1: OUT_ARRIVED strictly on arriving at 別苑, NOT on carriage/departure
     const arrivedIdx = findAnchor(lines, l => l.text.includes("别苑里人不多，临窗便能望见池子和对岸的柳树"), "E12-03 OUT_ARRIVED");
+    for (let i = arrivedIdx; i < lines.length; i++) lines[i].place = "garden";
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
       match: arrivedIdx,
@@ -1487,6 +1498,7 @@ function createEngine() {
       : "赦书送迟，今日未能救出人。";
      const sentIdx = findAnchor(lines, l => l.text.includes("才将旨意照常办了出去"), "E15-03E PARDON_SENT");
      const lateIdx = findAnchor(lines, l => l.text.includes("赦书去得迟了，人没能救下来"), "E15-03E PARDON_LATE");
+     for (let i = lateIdx; i < lines.length; i++) lines[i].audioMood = "truth";
      const events = [
       {
        match: sentIdx,
@@ -1847,6 +1859,7 @@ function createEngine() {
    }
    const lines = normalizeSpeakers(rawLate, curF.named, "E15-03_am_late");
    const lateIdx = findAnchor(lines, l => l.text.includes("刑部接了旨，可是已经晚了"), "E15-03 AM_NORMAL_LATE");
+   for (let i = lateIdx; i < lines.length; i++) lines[i].audioMood = "truth";
    const events = [
     {
      match: lateIdx,
@@ -1989,7 +2002,7 @@ function createEngine() {
   // === DUSK & END OF DAY ===
   let endTimeLabel = "酉时驾崩";
   if (!d.treatedToday) {
-   const duskPlace = d.wentOut ? "street" : "chamber";
+   const duskPlace = d.wentOut ? "garden" : "chamber";
    const firstDiet = d.dietEaten && !has("diet");
    const firstOut = d.wentOut && !has("out");
    if (d.dietEaten) { s.mem.add("diet"); s.f.diet_test = true; }
@@ -2106,7 +2119,7 @@ function createEngine() {
      );
     }
     curToday.xuNow = true;
-    const deepPainIdx = deepRaw.findIndex(l => /胸腹间|那阵疼痛|眼前一黑/.test(l.text || ""));
+    const deepPainIdx = findAnchor(deepRaw, l => /胸腹间|那阵.*疼痛|眼前一黑/.test(l.text || ""), "E15-05B pain");
     for (let i = 0; i < deepRaw.length; i++) {
      if (deepRaw[i].cue === "fall") deepRaw[i].audioMood = "hush";
      else if (deepPainIdx >= 0 && i >= deepPainIdx) deepRaw[i].audioMood = "crisis";
@@ -2144,6 +2157,9 @@ function createEngine() {
     }
     if (!lines.some(l => l.text.includes("驾崩"))) {
      lines = lines.concat(cloneLines("G::通用日暮", { place: duskPlace }).slice(-1));
+    }
+    for (let i = 0; i < lines.length; i++) {
+     lines[i].audioMood = lines[i].cue === "fall" ? "hush" : "crisis";
     }
     const trialReadyNow = curF.archive && !s.seen.announcedCards.has("trial");
     if (trialReadyNow) s.seen.announcedCards.add("trial");
@@ -2188,7 +2204,7 @@ function createEngine() {
       ? "E12-04::病发｜有太医在宫外"
       : (d.wentOut ? "E12-04::病发｜无医在别苑" : "E12-04::病发｜无太医在场");
      lines = cloneLines("E12-04::共见短对话B", { time: "日暮", place: duskPlace, shade: "dusk", duet: true })
-      .concat(cloneLines(sickKey, { place: duskPlace, duet: true }));
+      .concat(cloneLines(sickKey, { time: "酉时", place: duskPlace, shade: "dusk", duet: true }));
      if (d.sawDoctor) {
       lines = lines.concat(cloneLines("G::通用日暮", { place: duskPlace }).slice(-1));
      }
@@ -2239,7 +2255,7 @@ function createEngine() {
      const rep = cloneSlot("REVEAL_DUSK_TALKED", { time: "日暮", place: duskPlace, shade: "dusk", duet: true });
      if (rep.length) lines = rep.concat(lines.slice(1));
     } else if (d.wentOut && lines.length) {
-     const rep = cloneSlot("OUT_REVEAL_DUSK", { time: "日暮", place: "street", shade: "dusk", duet: true });
+     const rep = cloneSlot("OUT_REVEAL_DUSK", { time: "日暮", place: "garden", shade: "dusk", duet: true });
      if (rep.length) lines = rep.concat(lines.slice(2));
     }
     lines = normalizeSpeakers(lines, curF.named, "G_reveal");
@@ -2267,8 +2283,8 @@ function createEngine() {
      rawDusk = cloneSlot("CONSULT_DUSK_WAIT", { time: "日暮", place: duskPlace, shade: "dusk", duet: true })
       .concat(cloneLines("G::通用日暮", { place: duskPlace }).slice(-1));
     } else if (d.wentOut) {
-     rawDusk = cloneSlot("OUT_DUSK_SHORT", { time: "日暮", place: "street", shade: "dusk", duet: true })
-      .concat(cloneLines("G::通用日暮", { place: "street" }).slice(-1));
+     rawDusk = cloneSlot("OUT_DUSK_SHORT", { time: "日暮", place: "garden", shade: "dusk", duet: true })
+      .concat(cloneLines("G::通用日暮", { place: "garden" }).slice(-1));
     } else {
      rawDusk = cloneLines("G::通用日暮", { time: "日暮", place: duskPlace, shade: "dusk", duet: true });
     }
@@ -2301,7 +2317,7 @@ function createEngine() {
     speaker: "",
     text: "",
     ledger,
-    place: d.wentOut ? "street" : "chamber",
+    place: d.wentOut ? "garden" : "chamber",
     time: "日终",
     shade: "daily",
     focus: "none",
