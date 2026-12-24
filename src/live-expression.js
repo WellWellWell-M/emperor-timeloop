@@ -1,5 +1,7 @@
 // Independent key-node expression direction & live-sprite blinking controller.
 // Purely reads compiled chapter/line data without modifying docs/18 prose.
+// Strict policy: default to neutral; smile NEVER persists across beats and only
+// fires when the current line explicitly depicts that character smiling/rejoicing.
 globalThis.EmperorLiveExpr = (() => {
  const CONFIG = {
   breathing: {
@@ -22,26 +24,22 @@ globalThis.EmperorLiveExpr = (() => {
  };
 
  // Chapter-entry default expressions (unspecified characters default to "neutral").
+ // Never default a chapter to "smile".
  const CHAPTER_DEFAULTS = {
-  "E12-01_tail": { emperor: "smile", girl: "neutral" },
-  "pardon_return": { emperor: "neutral", girl: "smile" },
-  "K18": { emperor: "neutral", girl: "cold" },
-  "E16-01F": { emperor: "neutral", girl: "cold" },
-  "E16-05F": { emperor: "neutral", girl: "cold" }
+  "K18": { emperor: "neutral", girl: "cold" }
  };
 
- // Key-node expression transitions: evaluated sequentially from beat 0..beat,
- // persisting until another key node changes that character's state.
  // Strictly present-tense active illness onset (never past-tense/hypothetical talk about "病发")
  const PAIN_START_RE = /胸腹间忽然|胸腹间狠狠一疼|胸腹间便又疼|胸腹间那股熟悉的疼痛还是来了|胸腹间那阵疼痛还是来了|那阵疼痛便又上来|那阵疼痛便又回来|那股疼痛依旧及时地来了|那股疼痛又来|腹中忽然一阵剧痛|脸色煞白，扶着榻沿|眼前一黑|喘不过气|喉间发紧/;
  const PAIN_EASE_RE = /身上也不疼了|疼痛终于渐渐缓了下去|缓了过来|熬过去了|终于睡过去|再睁开眼睛时，天已蒙蒙亮了|气息平稳|不再疼了/;
 
- const ZHAO_SMILE_RE = /你笑着|你也跟着笑了一声|你笑了一声|你笑了笑|你还颇有些得意|心中顿时大喜|陛下今日倒是高兴|那明日朕也去御膳房吃|今日你可别跟朕抢|连赢都不敢赢得痛快|你只管下，不必让着朕|八月初九|这回总算/;
- const ZHAO_NEUTRAL_RE = /你收了笑|敛了神色|沉默了一会儿|叹了口气|皱了皱眉|神色一沉|脸色沉了下来|你说完才发现|你愣了愣|且容朕想个法子|命刑部重新查一查/;
+ // Explicit, current-beat-only smile triggers (never loose nouns like 栗子/甜汤, never sticky)
+ const ZHAO_SMILE_BEAT_RE = /你笑着|你也跟着笑了一声|你也笑了|你笑了一声|你笑了笑|你忍不住笑了起来|竟没忍住笑了一声|心中顿时大喜|你还颇有些得意/;
+ const GIRL_SMILE_BEAT_RE = /她笑了起来|她笑了笑|她笑着|她嘴角微微弯了弯|脸上的笑还没来得及收住|笑着转身/;
 
- const GIRL_SMILE_RE = /她笑了起来|她笑了笑|她嘴角微微弯了弯|眉眼舒展|神色松了些|轻快了些|栗子|甜汤|如今挺好的，爹|奴婢不急。每日都有的东西|陛下真去，御厨怕是连锅都不敢掀了|奴婢叫青葙/;
- const GIRL_COLD_RE = /听说已过午时，她便不再说话了|听到这里，她便没再往外头瞧|赦书去得迟了，人没能救下来|今日两人倒都比平时安静|两个人竟都没怎么说话|将她跟前那个空碗盛满了饭|神色冷了下来|垂下眼去，不再说话|没有应声|立在门边/;
- const GIRL_NEUTRAL_RE = /她点了点头|她收了笑|敛衽行礼|神色平静|站在一旁候着|奴婢记得/;
+ // Explicit solemn/cold triggers for Qingxiang (strictly grim/guarded moments)
+ const GIRL_COLD_RE = /听说已过午时，她便不再说话了|听到这里，她便没再往外头瞧|赦书去得迟了，人没能救下来|将她跟前那个空碗盛满了饭|两个人竟都没怎么说话|神色冷了下来|垂下眼去，不再说话/;
+ const GIRL_NEUTRAL_RE = /她点了点头|敛衽行礼|神色平静|站在一旁候着/;
 
  function resolveAt(chapter, beatIndex) {
   const state = { emperor: "neutral", girl: "neutral" };
@@ -63,7 +61,10 @@ globalThis.EmperorLiveExpr = (() => {
   for (let i = 0; i <= end; i++) {
    const line = chapter.lines[i] || {};
    const text = line.text || "";
-   const speaker = line.speaker || "";
+
+   // Smiles never carry over from a previous beat
+   if (state.emperor === "smile") state.emperor = "neutral";
+   if (state.girl === "smile") state.girl = "neutral";
 
    // K18 round 2 morning: Qingxiang returns from cold Round-1 resolve to calm neutral disguise
    if (key === "K18" && line.flashbackRound === 2) {
@@ -71,59 +72,46 @@ globalThis.EmperorLiveExpr = (() => {
     state.emperor = "neutral";
    }
 
-   // K17 morning awakening on 八月初九: relief & warmth
-   if (key === "K17") {
-    if (text.includes("八月初九")) {
-     state.emperor = "smile";
-     state.girl = "smile";
-    } else if (text.includes("命刑部重新查一查")) {
-     state.emperor = "neutral";
-    } else if (text.includes("宫门")) {
-     state.emperor = "neutral";
-     state.girl = "smile";
-    }
-   }
-
-   // K11 identity reveal: solemn tension before warming
+   // K11 identity reveal: solemn guarded tension from "我父亲" until she offers to ask him; never smile
    if (key === "K11") {
-    if (text.includes("我父亲") || text.includes("周怀仁")) {
+    if (text.includes("我可以去问问他") || text.includes("你点了点头")) {
+     state.girl = "neutral";
+    } else if (text.includes("我父亲") || text.includes("周怀仁")) {
      state.girl = "cold";
      state.emperor = "neutral";
-    } else if (text.includes("我可以去问问他") || text.includes("朕会")) {
-     state.girl = "neutral";
     }
    }
 
    // Zhao Heng pain easing / waking reset (checked before onset so wake & easing always clear pain)
    if (line.cue === "wake" || PAIN_EASE_RE.test(text)) {
     if (state.emperor === "pain") state.emperor = "neutral";
-   } else if ((line.cue === "fall" && text !== "剧终") || PAIN_START_RE.test(text)) {
+   } else if ((line.cue === "fall" && text !== "终" && text !== "剧终") || PAIN_START_RE.test(text)) {
     state.emperor = "pain";
-    // During acute onset, Qingxiang drops any smile (keep cold in K18 R1, otherwise attentive neutral)
-    if (state.girl === "smile") state.girl = "neutral";
    }
 
-   // Zhao Heng smile / neutral key beats (never override active pain)
-   if (state.emperor !== "pain") {
-    if (ZHAO_SMILE_RE.test(text)) {
-     state.emperor = "smile";
-    } else if (ZHAO_NEUTRAL_RE.test(text)) {
-     state.emperor = "neutral";
-    }
-   }
-
-   // Qingxiang smile / cold / neutral key beats (ignore roommate lines)
+   // Persistent cold/neutral transitions for Qingxiang (ignore roommate lines)
    if (!line.isRoommate) {
     if (GIRL_COLD_RE.test(text)) {
      state.girl = "cold";
-    } else if (GIRL_SMILE_RE.test(text)) {
-     state.girl = "smile";
     } else if (GIRL_NEUTRAL_RE.test(text)) {
-     if (!(key === "K18" && line.flashbackRound === 1)) {
+     if (!(key === "K18" && line.flashbackRound === 1) && key !== "K11") {
       state.girl = "neutral";
      }
-    } else if (speaker === "青葙" && key === "pardon_return" && text.includes("吃")) {
+    }
+   }
+
+   // Current-beat-only smile checks (evaluated only on the final target beat i === end)
+   if (i === end && key !== "K11" && !(key === "K18" && line.flashbackRound === 1)) {
+    if (key === "K17" && text.includes("八月初九")) {
+     state.emperor = "smile";
      state.girl = "smile";
+    } else {
+     if (state.emperor !== "pain" && ZHAO_SMILE_BEAT_RE.test(text)) {
+      state.emperor = "smile";
+     }
+     if (!line.isRoommate && state.emperor !== "pain" && state.girl !== "cold" && GIRL_SMILE_BEAT_RE.test(text)) {
+      state.girl = "smile";
+     }
     }
    }
   }

@@ -81,7 +81,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你叫人去传太医。",
+   "text": "你叫那小宫女去传太医，她应了一声。",
    "focus": "emperor",
    "duet": false,
    "place": "chamber",
@@ -147,7 +147,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "小宫女捧着衣裳进来，听见你的问话，脚步微微一顿。",
+   "text": "小宫女进来伺候你更衣，听见这句话，脚步微微一顿。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -191,7 +191,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你说完才发现，她手里捧着的正是昨日你上朝时穿的那身衣裳，连案上那本看了一半的闲书，也还搁在原来的地方。",
+   "text": "你说完才发现，她手里捧的正是你昨日穿过的朝服，连案上那本看了一半的闲书，也还搁在原来的地方。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -430,7 +430,7 @@ globalThis.EmperorV03Script = {
  "E12-01": [
   {
    "speaker": "旁白",
-   "text": "你昨日在这张椅子上坐了整整一个上午，听户部与工部的两位尚书争论河道赈银之事，最后连两千两银子从哪里拨都没有说清楚。",
+   "text": "你头一回在这张椅子上坐了整整一个上午，听户部与工部的两位尚书争论河道赈银之事，最后连两千两银子从哪里拨都没有说清楚。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -441,7 +441,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "今日两位大人还穿着昨日那身朝服，户部尚书捧着折子走上前来，你一见他，头就已经开始疼了。",
+   "text": "今日两位大人还穿着头一回那身朝服，户部尚书捧着折子走上前来，你一见他，头就已经开始疼了。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -540,7 +540,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你叫户部将昨日争执许久的两笔账都报了上来。",
+   "text": "你叫户部将那两笔账都报了上来。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -551,7 +551,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "昨日你光听他们争谁该出这笔钱，倒不曾好好问过，两边手里究竟各有多少银子。",
+   "text": "头一回你光听他们争谁该出这笔钱，倒不曾好好问过，两边手里究竟各有多少银子。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -672,7 +672,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“方才吵了半日说救急，合着办起来还得再等半日？”",
+   "text": "“方才还说要救急，合着办起来还得再等半日？”",
    "focus": "emperor",
    "duet": false,
    "place": "study",
@@ -727,7 +727,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你便叫内侍传他来领旨。",
+   "text": "你便叫内侍将人召来。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -841,7 +841,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "小宫女替你将上朝的衣裳换成了常服。",
+   "text": "小宫女替你换好了常服。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -854,7 +854,7 @@ globalThis.EmperorV03Script = {
  "E13-01::A2": [
   {
    "speaker": "旁白",
-   "text": "散朝回宫，你叫人往太医院走一趟。",
+   "text": "你叫人往太医院请太医。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -865,7 +865,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "衣裳才换好，内侍便来说太医已经到了。",
+   "text": "不多时，内侍便来禀告，说太医到了。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -1382,231 +1382,7 @@ globalThis.EmperorV03Script = {
    "continuation": false
   }
  ],
- "E13-02::A": [
-  {
-   "speaker": "旁白",
-   "text": "你叫人将今日的食单取来，果然有一道和昨日一模一样的鱼。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“这个不要。今日其他的鱼也都撤了。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "宫女",
-   "text": "“有两道菜是用鱼汤做的，也撤了么？”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“都撤。朕今日干脆吃碗面吧，再要两样小菜。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "小宫女去了一趟御膳房。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "不多时，御膳房又派人来问，陛下今日当真只用一碗面？",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“是。面不妨多下些。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你叫人将新拟的食单再拿来给你看了一遍，才许御膳房照单预备。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  }
- ],
- "E13-02::B": [
-  {
-   "speaker": "旁白",
-   "text": "到了用膳的时候，你又将今日送来的饭菜瞧了一遍，确实没有昨日那道鱼。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "临用膳前，她依例试了菜。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“今日的面好吃么？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "宫女",
-   "text": "“回陛下，奴婢觉得还好。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你尝了一口，觉得面煮得有些软了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "平日里御膳房端来十几样菜，你每样动一筷子便够饱了，从来没问过她觉得哪个菜好吃。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“朕平日里吃的那些东西，有难吃的么？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "宫女",
-   "text": "“奴婢只管试菜。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“朕这不是问你么？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "宫女",
-   "text": "“……这碗面确实煮得久了些。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你笑了一声，倒也难为她这么给御膳房留脸面。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你昨日的最后一顿饭没吃好，今日自然不能再亏待自己，索性将一整碗面都吃完了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  }
- ],
- "E13-03::A": [
+ "E13-02::A_INTRO": [
   {
    "speaker": "旁白",
    "text": "你将御膳房的管事叫来，又命他带上近日的膳食册子。",
@@ -1617,7 +1393,9 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
-  },
+  }
+ ],
+ "E13-02::A_R2": [
   {
    "speaker": "赵衡",
    "text": "“朕昨日吃的那道鱼，是谁做的？”",
@@ -1650,10 +1428,12 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
-  },
+  }
+ ],
+ "E13-02::A_CHECK": [
   {
    "speaker": "赵衡",
-   "text": "“……那今日原本要做给朕的鱼呢？”",
+   "text": "“把今日的食单拿来给朕瞧瞧。”",
    "focus": "emperor",
    "duet": false,
    "place": "study",
@@ -1661,12 +1441,109 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
-  }
- ],
- "E13-03::B1": [
+  },
+  {
+   "speaker": "旁白",
+   "text": "管事将册子呈了上来，你从头翻了一遍，果然又找到了那道鱼。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“今日这道菜，原是预备叫谁来做的？”",
+   "focus": "emperor",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
   {
    "speaker": "御膳房管事",
-   "text": "“陛下今日改了食单，那些鱼还养在缸里，不曾下锅。”",
+   "text": "“近日当值的人都在册上，陛下请看。”",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你依着食单和当值的名册查了一遍，倒没瞧出哪里不对。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“平日试菜的宫人，是你们这边派去的么？”",
+   "focus": "emperor",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "御膳房管事",
+   "text": "“回陛下，是御前轮值的宫人，奴才这里不负责她们的差事。”",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你将册子搁下。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "只可惜你头一回吃过的那条鱼，如今竟连根鱼骨头也找不到了。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“今日预备的那些鱼呢？已经下锅了？”",
+   "focus": "emperor",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "御膳房管事",
+   "text": "“还养在缸里呢。”",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -1718,23 +1595,10 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
-  }
- ],
- "E13-03::B2": [
-  {
-   "speaker": "御膳房管事",
-   "text": "“回陛下，今日原定的食单就在这里，预备给御前的那道鱼也记在上头。厨房今日照例备膳。”",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
   },
   {
    "speaker": "赵衡",
-   "text": "“朕在这上头倒看不出来，那鱼究竟好不好吃。”",
+   "text": "“这道菜撤了，今日其他的鱼也都不必做。朕吃碗面吧，再要两样小菜。”",
    "focus": "emperor",
    "duet": false,
    "place": "study",
@@ -1745,7 +1609,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "御膳房管事",
-   "text": "“陛下若不喜欢，奴才可以叫他们换一道。”",
+   "text": "“……陛下今日只用一碗面？”",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -1756,7 +1620,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“先说食单。朕还没问完呢。”",
+   "text": "“是。面不妨多下些。”",
    "focus": "emperor",
    "duet": false,
    "place": "study",
@@ -1767,7 +1631,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你翻看了几页，发现纸上记得最清楚的是用了什么、用多少，至于端到自己跟前的究竟是怎么一回事，光凭这几页纸竟瞧不出来。",
+   "text": "管事这才收了册子，领命退下。",
    "focus": "none",
    "duet": false,
    "place": "study",
@@ -1777,13 +1641,24 @@ globalThis.EmperorV03Script = {
    "continuation": false
   }
  ],
- "E13-03::B3": [
+ "E13-02::A_ORDER": [
   {
-   "speaker": "御膳房管事",
-   "text": "“今日原定的鱼菜已按食单备了，随午膳一并送到御前。”",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
+   "speaker": "旁白",
+   "text": "不多时，宫女便将御膳房新拟的食单拿来给你看。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "宫女",
+   "text": "“还有两道菜是用鱼汤做的，也撤了么？”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
    "time": "",
    "cue": "",
    "shade": "",
@@ -1791,21 +1666,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“今日做菜的人，和食单上记的是同一个人？”",
+   "text": "“都撤。”",
    "focus": "emperor",
-   "duet": false,
-   "place": "study",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "御膳房管事",
-   "text": "“是。经手的几位都在册上，奴才若还问不清，便叫他们再来回话。”",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
+   "duet": true,
+   "place": "chamber",
    "time": "",
    "cue": "",
    "shade": "",
@@ -1813,101 +1677,145 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你将他带来的册子翻看了一遍，又叫人核对那几日的几张食单。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "偏偏你记得的那个八月初八，与如今他们过的这个八月初八，已经不完全是一回事了。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
+   "text": "你将最后改好的食单又看了一遍，才许御膳房照单预备。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   }
  ],
- "E13-03::C": [
+ "E13-02::B": [
+  {
+   "speaker": "旁白",
+   "text": "到了用膳的时候，你又将送来的饭菜瞧了一遍，确实没有鱼。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "临用膳前，她依例试了菜。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
   {
    "speaker": "赵衡",
-   "text": "“平日试菜的宫人，是你们这边派去的么？”",
+   "text": "“今日的面好吃么？”",
    "focus": "emperor",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
-   "speaker": "御膳房管事",
-   "text": "“回陛下，是御前轮值的宫人，奴才这里不负责她们的差事。”",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "那便是御膳房有御膳房的册子，试菜的人另有差使。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "speaker": "宫女",
+   "text": "“回陛下，奴婢觉得还好。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
    "speaker": "旁白",
-   "text": "管事对自家那些事情倒是答得齐全，册子上也没查出什么异样。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "text": "你尝了一口，觉得面煮得有些软了。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
    "speaker": "旁白",
-   "text": "只是你头一回吃过的那条鱼，如今竟连个鱼骨头也找不到。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "text": "平日里御膳房端来十几样菜，你每样动一筷子便够饱了。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“朕平日里吃的那些东西，有难吃的么？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "宫女",
+   "text": "“奴婢只管试菜。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“朕这不是问你么？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "宫女",
+   "text": "“……这碗面确实煮得久了些。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
    "speaker": "旁白",
-   "text": "纵使那一日的饭菜当真有什么问题，这会儿你也无从查起了。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "text": "你笑了一声，倒也难为她这么给御膳房留脸面。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
    "speaker": "旁白",
-   "text": "你打发御膳房的人回去，心想这桩事恐怕得等到日暮才好再议。",
-   "focus": "none",
-   "duet": false,
-   "place": "study",
-   "time": "",
+   "text": "你就着那两样小菜，倒也将一整碗面吃完了。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "午间",
    "cue": "",
    "shade": "",
    "continuation": false
@@ -1927,7 +1835,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你索性叫人备了车，打算去宫外一处别苑待到日暮，倒要看看离了那间寝殿，今日还会不会有昨日的事。",
+   "text": "你索性叫人备了车，打算去宫外一处别苑待到日暮，倒要看看离了那间寝殿，到了酉时还会不会发病。",
    "focus": "emperor",
    "duet": true,
    "place": "street",
@@ -2092,7 +2000,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "等车转过街角，再看不见那几个孩子的时候，你才发现方才自己居然有一会儿没再想酉时的事。",
+   "text": "马车转过街角时，你才发现自己竟有一阵没想过酉时的事。",
    "focus": "emperor",
    "duet": true,
    "place": "street",
@@ -2268,11 +2176,127 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "昨日疼起来的时候你正在寝殿里，今日既然都到这里了，怎么也要等过了那个时辰再说。",
+   "text": "头一回发病时，你就在寝殿里。",
    "focus": "emperor",
    "duet": true,
    "place": "street",
    "time": "宫门",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "今日既已到了这里，怎么也要等过了酉时再说。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "宫门",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E12-03::延命后补往别苑·未揭晓": [
+  {
+   "speaker": "旁白",
+   "text": "你叫人备了车，打算往宫外别苑待上半日，看看换一处地方，酉时还会不会照常病发。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E12-03::延命后补往别苑·已揭晓": [
+  {
+   "speaker": "旁白",
+   "text": "你在殿里又坐了一阵，便叫人备了车，往别苑去。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E12-03::延命后补往别苑·共用正文": [
+  {
+   "speaker": "旁白",
+   "text": "青葙取了件衣裳，照例随你出了宫。",
+   "focus": "girl",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "别苑里人不多，临窗便能望见池子和对岸的柳树。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你叫人搬了两张椅子来，自己在廊下坐了片刻。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "她原本还站在你身后，见你朝另一张椅子指了指，便也坐了下来。",
+   "focus": "girl",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "过了许久，她问你要不要取本书来。",
+   "focus": "girl",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“不必了，今日就在这儿待一会儿吧。”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "临近日暮，侍卫来请示何时回驾，你叫他晚些再来。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "street",
+   "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
@@ -3502,7 +3526,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "这几日你也不是没同旁人提过昨日的事，可无论是太医还是朝中那些大臣，一个个都拿看病人的眼神看你。",
+   "text": "这几日你也曾疑心，莫不是自己病糊涂了。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -3636,8 +3660,8 @@ globalThis.EmperorV03Script = {
  "K04": [
   {
    "speaker": "旁白",
-   "text": "你原以为再找到一个记得昨日的人，便什么事都好办了，谁知同她说起昨日病发之后的事，才发现你们记得的事情竟还不大一样。",
-   "focus": "girl",
+   "text": "以往每回醒来，你想问自己昏过去以后发生了什么，偏偏谁也不记得。",
+   "focus": "emperor",
    "duet": true,
    "place": "chamber",
    "time": "",
@@ -3647,7 +3671,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "尤其是你每回病发之后，太医都说过些什么，你是一句也不晓得。",
+   "text": "如今倒有了办法。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -3702,7 +3726,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“太医到时候说什么，你替朕记着。还有朕是几时昏过去的，昏过去以后又怎样，都得留心。”",
+   "text": "“朕是几时昏过去的，往后又出了什么事，你都替朕记着。若有太医来，他说的话也记下来。”",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -4600,7 +4624,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你转头去看小宫女，恰好她也朝你望了过来，手里还拿着方才替你擦汗的帕子。",
+   "text": "你转头去看青葙，恰好她也朝你望了过来，手里还拿着方才替你擦汗的帕子。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -4712,7 +4736,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你躺在榻上不能吃，只好叫她挨样尝给你听。",
+   "text": "你躺在榻上不能吃，只好叫她一样一样尝了，再说给你听。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -4767,7 +4791,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "等她吃完，你叫人把剩下的给太医也送去一些。",
+   "text": "等她放下筷子，你叫人也给太医备些吃的。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -4778,7 +4802,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "太医临退之前还有件事要回禀，说先帝那份医案涂抹得太多，眼下凭这些记载也只能暂且压住病势。",
+   "text": "太医又同你说起先帝那份医案，道是上头涂抹得太多，眼下凭这些记载也只能暂且压住病势。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -4800,7 +4824,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "太医",
-   "text": "“今日陛下疼成那样，臣有几处也未及看仔细。",
+   "text": "“今日陛下疼成那样，臣有几处也未及看仔细。往后若还须如此诊治，病势有何变化，都记下来，或能看出些眉目。”",
    "focus": "none",
    "duet": true,
    "place": "chamber",
@@ -4808,17 +4832,6 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
-  },
-  {
-   "speaker": "太医",
-   "text": "往后若还须如此诊治，不妨再将病势后来如何一一记下，或能看出些眉目。”",
-   "focus": "none",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": true
   },
   {
    "speaker": "旁白",
@@ -4877,19 +4890,8 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她将筷子放了下来，拿过一旁的纸笔。",
+   "text": "她低下头，将方才还没记完的几句话添在纸上。",
    "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "方才忙着吃饭，还剩几件事没记下来。",
-   "focus": "emperor",
    "duet": true,
    "place": "chamber",
    "time": "",
@@ -4921,7 +4923,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她赶忙将纸搁下，转身去叫太医。",
+   "text": "她赶忙将纸搁下，叫太医过来。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -4967,7 +4969,7 @@ globalThis.EmperorV03Script = {
  "K09": [
   {
    "speaker": "旁白",
-   "text": "小宫女照例进来替你更衣。",
+   "text": "青葙照例进来替你更衣。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -5352,17 +5354,6 @@ globalThis.EmperorV03Script = {
   {
    "speaker": "旁白",
    "text": "你看了她半晌。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她今日特地来求你，显然是知道这恩典也许只管得了一日的。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -6101,7 +6092,7 @@ globalThis.EmperorV03Script = {
  "E15-04::A_DEEP": [
   {
    "speaker": "赵衡",
-   "text": "“上回太医说的那些话，你可还记得？朕这病若要再治下去，只怕还得找个当年亲眼见过先帝发病的人。”",
+   "text": "“先前太医说的那些话，你可还记得？朕这病若要再治下去，只怕还得找个当年亲眼见过先帝发病的人。”",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -6414,17 +6405,6 @@ globalThis.EmperorV03Script = {
    "continuation": false
   },
   {
-   "speaker": "旁白",
-   "text": "先前她几次提及午时，你只当她急着办宫外的事，直到此刻才算明白。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
    "speaker": "赵衡",
    "text": "“那这些日子，他每回都……”",
    "focus": "emperor",
@@ -6525,7 +6505,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“我也不知道。得问问他。”",
+   "text": "“我也不知道。”",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -6637,7 +6617,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“上回您一高兴，叫御膳房做了一桌菜，太医还有几句话没记完呢。这回我先记自己的。”",
+   "text": "“头一回熬到戌时，您一高兴，叫御膳房做了一桌菜，太医还有几句话没记完呢。这回我先记自己的。”",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -6771,7 +6751,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "太医",
-   "text": "“臣这两回都能叫陛下熬过酉时，却不知为何明明已经好转，后来还会再发作。",
+   "text": "“今夜陛下虽熬过了酉时，方才也曾好转，却不知为何又发作起来。",
    "focus": "none",
    "duet": true,
    "place": "chamber",
@@ -7087,7 +7067,7 @@ globalThis.EmperorV03Script = {
  "E16-00::C": [
   {
    "speaker": "赵衡",
-   "text": "“你父亲从前爱吃些什么？朕记得他来太医院当值时，倒也没大留意过。”",
+   "text": "“你父亲爱吃些什么？等人接来了，也好叫御膳房早些备着。”",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -7098,7 +7078,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“上回只同他在外头吃了顿饭，旁的还没来得及问。等他出来，陛下问他吧。”",
+   "text": "“从前倒爱吃甜的。这些年，奴婢也拿不准。”",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -7963,7 +7943,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "周怀仁",
-   "text": "“且容草民试一试。到了病发的时候，草民还得再瞧瞧。”",
+   "text": "“陛下所说的几处病状，倒与草民当年亲眼所见相合。且容草民试一试，到了病发的时候，草民还得再瞧瞧。”",
    "focus": "none",
    "duet": true,
    "place": "chamber",
@@ -8176,7 +8156,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "先前每回疼到这般地步，往后便再没有什么能记得住的了。",
+   "text": "往常疼得这般厉害，你连睁眼的力气都没有。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -8242,7 +8222,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“从前疼成这样，您一次也没答上来啊。”",
+   "text": "“前几回您疼得闭了眼，我叫您好几声，您都没应。”",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -8334,8 +8314,8 @@ globalThis.EmperorV03Script = {
  "E16-05::F": [
   {
    "speaker": "旁白",
-   "text": "你看着青葙在父亲身边说了好一会儿话。",
-   "focus": "girl",
+   "text": "天色暗下来时，周怀仁也在殿中。",
+   "focus": "emperor",
    "duet": true,
    "place": "chamber",
    "time": "日暮",
@@ -8345,7 +8325,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "这一日倒是真把人接出来了，只是你的病尚没有治成。",
+   "text": "你正要开口同他说话，胸腹间便猛地一疼，手里的茶盏跌了下去。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
@@ -8355,14 +8335,25 @@ globalThis.EmperorV03Script = {
    "continuation": false
   },
   {
-   "speaker": "赵衡",
-   "text": "“明日，咱们再一道办吧。”",
+   "speaker": "旁白",
+   "text": "周怀仁忙赶到榻边问了你几句话，你还未来得及答，便什么也不知道了。",
    "focus": "emperor",
    "duet": true,
    "place": "chamber",
-   "time": "日暮",
+   "time": "酉时",
    "cue": "",
-   "shade": "dusk",
+   "shade": "night",
+   "continuation": false
+  },
+  {
+   "speaker": "",
+   "text": "八月初八，酉时。驾崩。",
+   "focus": "none",
+   "duet": false,
+   "place": "chamber",
+   "time": "酉时",
+   "cue": "fall",
+   "shade": "blackout",
    "continuation": false
   }
  ],
@@ -8481,7 +8472,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "小宫女捧着衣裳进来的时候，你几乎以为昨日一整夜都是白熬的，忙从床上坐了起来。",
+   "text": "青葙捧着衣裳进来的时候，你几乎以为昨日一整夜都是白熬的，忙从床上坐了起来。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9073,7 +9064,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你正要穿衣，却瞧见昨日已经用掉的那包东西，竟还好端端地搁在原处。",
+   "text": "你正要取衣裳，却瞧见昨日明明已经用完的那包药，竟还好端端地搁在原处。",
    "focus": "none",
    "duet": false,
    "place": "room",
@@ -9171,7 +9162,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你匆匆穿好衣裳，临出门时，将那包东西留在了屋里。",
+   "text": "你定了定神，照常洗漱更衣，临出门时，将小药包留在了屋里。",
    "focus": "none",
    "duet": false,
    "place": "room",
@@ -9183,7 +9174,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你到了御前，照例领了赵衡上朝要穿的衣裳，还未进殿，便听见了他的声音。",
+   "text": "你到了御前，照例领了赵衡的朝服，往寝殿去。",
    "focus": "none",
    "duet": false,
    "place": "garden",
@@ -9207,7 +9198,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你捧着衣裳进来，听见他的问话，脚步微微一顿。",
+   "text": "你刚迈进殿门，脚步便微微一顿。",
    "focus": "none",
    "duet": false,
    "place": "chamber",
@@ -9231,7 +9222,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "",
-   "text": "剧终",
+   "text": "终",
    "focus": "none",
    "duet": false,
    "place": "chamber",
@@ -9241,10 +9232,10 @@ globalThis.EmperorV03Script = {
    "flashbackRound": 2
   }
  ],
- "E17-01::A": [
+ "E17-01::walk_B": [
   {
    "speaker": "旁白",
-   "text": "到了吃饭的时候，你叫青葙也坐下。",
+   "text": "这几日光顾着想日暮那场病了，你今日实在有些坐不住，便叫青葙陪你往御花园走走。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9255,10 +9246,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她原以为你还有什么事要吩咐，拿了双筷子替你将菜布好，仍旧站在你身边。",
+   "text": "走到园中，你远远瞧见一座凉亭，正要沿着池边过去，青葙却指了指旁边的月洞门。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“陛下若要去那座亭子，从这里走近些。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9266,21 +9268,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“朕是叫你坐下来吃，又没说叫你伺候朕吃。”",
+   "text": "“这后头还有路？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   },
   {
-   "speaker": "青葙",
-   "text": "“奴婢在外头有饭。”",
+   "speaker": "旁白",
+   "text": "你跟着她穿过月洞门，再绕过一座假山，果然就到了凉亭下。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9288,21 +9290,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“比朕这里的好吃？”",
+   "text": "“你们平日都这么走？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她倒当真思量了一会儿。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9310,32 +9301,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“御膳房刚起锅的时候，是比送到陛下这里好吃些。”",
+   "text": "“是啊，从池子那边绕一圈，办差都要耽误不少工夫。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你低头看了一眼碟里的菜，伸手摸了摸盘沿，果然已经没什么热气了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你做了五年皇帝，竟无人告诉你还有这等事。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9343,10 +9312,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“那明日朕也去御膳房吃。”",
+   "text": "“朕从前倒是回回都绕那一圈。”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9354,10 +9323,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“陛下真去，御厨怕是连锅都不敢掀了。”",
+   "text": "“陛下又不赶着办差。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9365,32 +9334,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你笑了起来。",
+   "text": "你听得颇有道理，索性叫她领路，看看这御花园里究竟还有多少自己不曾去过的地方。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "途中有几株花开得正好，你指了指，想叫人移两株到寝殿外头去。",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她这才在你对面坐下，挑了一样菜吃。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你看她动筷倒不怎么客气，便问她平日还爱吃什么，索性叫人再做一道。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9398,10 +9356,76 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“先叫他们别上了吧，原先这些便吃不完。”",
+   "text": "“陛下，那是夹竹桃，有毒的。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“有毒的东西怎么还种在朕的园子里？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“赏花又不是吃花。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“你倒认得不少。那边那个叫什么？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“木槿。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“那个也有毒？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“那个没有。陛下若喜欢，倒是可以叫人移过去。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9409,10 +9433,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你也不叫人添菜了。",
-   "focus": "emperor",
+   "text": "你来了兴致，沿路又指了几样给她看。",
+   "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9420,23 +9444,67 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "两个人各自吃了一阵，总算有几句话说的不是你什么时候死。",
+   "text": "她有的认得，有的也说不上名字。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“朕怎么觉得，这园子倒像是你的？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“陛下平日若肯多来几趟，也就认得了。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你又叫她领着你在园中转了一阵。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "回去的时候，你特意走了方才那条近路，这回倒没用她领路。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   }
  ],
- "E17-01::B": [
+ "E17-01::walk_C": [
   {
    "speaker": "旁白",
-   "text": "你叫青葙过来看今日的饭菜。",
+   "text": "你叫青葙陪你往御花园走走。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9444,32 +9512,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她环顾了一圈，指着其中两道告诉你，上回你躺在榻上不能吃的时候，这两道她都尝过了。",
+   "text": "园中有棵石榴树，果子长得密，连靠外的枝条都给压低了几分。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你伸手拨了拨，问她几时能吃。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你一想到御膳房那一桌菜竟只能闻闻味道，便伸手去取筷子，将两个盘子都挪到自己跟前。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“今日你可别跟朕抢。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9477,32 +9534,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“那您慢些吃，奴婢不急。每日都有的东西。”",
+   "text": "“想来还得再过些日子。奴婢从前家里也有一棵石榴树，小的时候，还为着摘石榴爬过墙呢。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你愣了一下，忽然觉得这话颇有道理。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你可以一连吃几十回同样的饭，以至于御膳房那些人人夸赞的拿手菜，你如今连尝都不大想尝了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9510,10 +9545,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“朕从前还嫌御膳房来来回回就这么几道菜。”",
+   "text": "“你还会爬墙？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9521,21 +9556,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“那陛下想吃什么？”",
+   "text": "“那树就挨着墙，爬到墙头便能够得着。只不过上去容易，下来可就难了。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你想了许久，最后也没能想出一道非吃不可的东西来。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9543,21 +9567,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“……想吃一顿没吃过的。”",
+   "text": "“那你后来怎么下来的？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "青葙看着桌上那几道菜，忽然问你。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9565,10 +9578,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“奴婢小时候不爱吃饭，我爹便拿汤给我泡着吃。陛下要不要也试试？”",
+   "text": "“我爹搬了把梯子来。我在墙头上坐了好一阵，先将摘下来的石榴一个一个递给他，才腾得出手来往下爬。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9576,21 +9589,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你本来连饭都不大想吃了，听她说得颇有意思，便由着她替你盛了小半碗来。",
+   "text": "你倒没想到她小时候竟还有这样的事。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "御膳房今日那道汤本就熬得不错，你竟一口一口将饭也吃完了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9598,10 +9600,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“这一道倒是可以叫他们明日也做。”",
+   "text": "“你爹没骂你？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9609,10 +9611,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“明日奴婢再给您盛一碗便是，又用不着御厨。”",
+   "text": "“骂了呀。后来吃石榴的时候，他倒也没少吃。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9620,20 +9622,53 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你笑着点了点头，自己又舀了半勺汤。",
+   "text": "你原想叫园中当差的人记着，待果子熟了挑几个送来，话到嘴边，才想起自己还不知何时能过得了八月初八。",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“到时候也分你几个。”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“好啊。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "她又抬头看了一眼树上的石榴，才随你继续往前走。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   }
  ],
- "E17-01::C": [
+ "E17-01::walk_C_pardon": [
   {
    "speaker": "旁白",
-   "text": "青葙今日吃得不大多。",
+   "text": "青葙刚从宫外回来，你问她要不要陪你往园里走走。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9644,10 +9679,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你问她是不是饭菜不合口味，她摇了摇头，说够了。",
+   "text": "她倒答应得很快。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "两个人走到亭子里，你坐下来歇脚，她还倚着栏杆往远处张望。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9655,10 +9701,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“你去外头的时候，可也有空吃饭？”",
+   "text": "“今日不赶着办差了？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9666,32 +9712,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“有的。陛下不必特地叫人给奴婢留饭。”",
+   "text": "“奴婢今日的事已经办完了。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你原本想问她去的究竟是什么地方。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "话到嘴边，想起来那半日假本就是你自己准的，便改问了句别的。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9699,10 +9723,21 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“外头有什么好吃的？”",
+   "text": "“朕的事还没办完呢。”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "她回头看了你一眼。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9710,32 +9745,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“巷子里有家卖馄饨的，从前我常吃。不知如今还开着没有。”",
+   "text": "“这不是正陪着陛下么？”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“哪有你这样的？出去一回也不顺道瞧瞧。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“半日的工夫，若是什么地方都要去，连午时也赶不回来了。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9743,10 +9756,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你点了点头，说也是。",
-   "focus": "emperor",
+   "text": "你一时竟找不出什么事还能叫她去做，只好叫她也坐下来。",
+   "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9754,42 +9767,20 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她拿起刚盛好的茶喝了几口，你忽然发现，原来你们虽已在一处过了好些日子，除了宫里的事，她同你谈起的东西实在不多。",
+   "text": "后来见风有些起来了，你才叫她陪你回去。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“那便等你有空时再去。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你将桌上还剩的那碟点心挪过去，她这回倒没说够了，拿了一块吃。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   }
  ],
- "E17-01::C·当天赦免确已办成且她回宫之后": [
+ "E17-01::walk_C_pardon_fail": [
   {
    "speaker": "旁白",
-   "text": "你叫她一同吃些东西，她却说自己在外头已经吃过一顿了。",
+   "text": "你叫青葙陪你到园子里走走。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9800,10 +9791,32 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你想起那包栗子，笑道。",
-   "focus": "emperor",
+   "text": "她取了衣裳随你出了门。",
+   "focus": "girl",
    "duet": true,
    "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "两个人沿着池边慢慢走了一圈。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "走到亭子跟前，她问你要不要坐一会儿。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9811,21 +9824,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“难怪今日不大看得上朕这里的饭了。”",
+   "text": "“坐吧，你也歇歇。”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“陛下若不介意，奴婢可以再吃一碗甜羹。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9833,45 +9835,23 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你叫人盛了一碗来。",
+   "text": "你们在亭中待了片刻，后来便一道回了御前。",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她果真坐着慢慢喝完了；你并没有问她今日是同谁一道吃的。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
   }
  ],
- "E17-01::D": [
+ "E17-01::walk_D_wait": [
   {
    "speaker": "旁白",
-   "text": "你见周怀仁也在宫里，便叫人将他的饭一同送来。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "内侍将碗筷摆好，周怀仁看看你，又看看青葙，站了一阵才肯坐下。",
+   "text": "你同青葙往园里走了一趟。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -9879,51 +9859,20 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "青葙也不等旁人给父亲布菜，自己先替他盛了饭，将几碟看起来软和些的菜往他那头挪了挪。",
+   "text": "经过凉亭时，见她没有停下来的意思，你也就没叫人备茶，只同她沿着池边转了一圈，便回了御前。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
    "continuation": false
-  },
+  }
+ ],
+ "E17-01::walk_D_palace": [
   {
    "speaker": "旁白",
-   "text": "你这才留意到周怀仁吃东西的时候颇为小心，一口饭须嚼上许久。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "周怀仁",
-   "text": "“你也吃，不用管我。”",
-   "focus": "none",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“我饿不着，您多吃些。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你见她自己碗里没盛多少东西，便朝内侍招了招手。",
+   "text": "周怀仁在别处歇着，你原想自己到园中走走，青葙见你要出门，便也跟了上来。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9934,41 +9883,8 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“再盛半碗来，你也不必替你爹省着。”",
+   "text": "“你怎么不留在你爹那里？”",
    "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "周怀仁",
-   "text": "“你在御前当差，陛下平日待你可好？”",
-   "focus": "none",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你夹菜的手停了一停。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她父亲问的分明不是这几个八月初八，而是这几年。",
-   "focus": "girl",
    "duet": true,
    "place": "chamber",
    "time": "",
@@ -9978,7 +9894,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“如今挺好的，爹，您尝尝这个。”",
+   "text": "“他才歇下呢。奴婢若一直坐在跟前，他倒不好好睡了。”",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -9989,10 +9905,23 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她将菜布进父亲的碗里，周怀仁也没有再追问。",
+   "text": "你们在园中转了一小圈，回去时，你叫她先去看看父亲歇得怎么样，自己则回了寝殿。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E17-01::walk_D_missed": [
+  {
+   "speaker": "旁白",
+   "text": "你同青葙在园中走了一阵。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -10000,32 +9929,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "倒是你原本夹的那块肉还在筷子上，过了一会儿才记得放进自己碗里。",
-   "focus": "emperor",
+   "text": "经过临水的亭子时，她在栏杆边站了片刻，你便也找了个地方坐下来。",
+   "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“菜若不好嚼，便叫他们再做几样。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "周怀仁",
-   "text": "“已是极好了，多谢陛下。”",
-   "focus": "none",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -10033,21 +9940,10 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你叫内侍拿了把新的勺子，亲手递过去。",
+   "text": "后来你们沿原路回了御前。",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "那父女俩低声说起别的家常，你听不大懂，也没打断他们，只管吃自己的饭。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -10237,8 +10133,8 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "谁知这局才下到一半，你就有些后悔了。",
-   "focus": "emperor",
+   "text": "起初倒还瞧不出她有什么厉害之处。",
+   "focus": "girl",
    "duet": true,
    "place": "chess",
    "time": "",
@@ -10248,7 +10144,73 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她先前看起来倒是老老实实的，真落起子来，竟连一小块地方都不肯让给你。",
+   "text": "有几颗黑子被你围在一角，她迟迟没有去救，你原以为她是没想好该怎么落子。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“你那几颗子不要了？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“陛下若能吃，便吃了吧。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你也不曾同她客气，将那几颗黑子提了下来。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "谁知她转手便将你原本打算连起来的两片白棋截断了。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你方才还在盘算能吃她多少颗子，一转眼，倒要想法子救自己的棋了。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你刚落下一颗白子，青葙便伸手去取黑子。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10336,7 +10298,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“明日再下。”",
+   "text": "“明日还照今日这样下。朕倒要看看，你这几手棋还能不能赢。”",
    "focus": "emperor",
    "duet": true,
    "place": "chess",
@@ -10347,7 +10309,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“最好不是明日也下一样的棋。”",
+   "text": "“奴婢可不爱把一盘棋下两遍。”",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10358,141 +10320,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你望着桌上那盘输得十分不痛快的棋，倒是头一回觉得，若能记着这一盘也不错。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  }
- ],
- "E17-02::B": [
-  {
-   "speaker": "旁白",
-   "text": "你同青葙下了好一会儿棋，眼看着盘上渐渐没了几处空地，外头有人来提醒时辰。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你原先还嫌这一日怎么这么长，如今却连一盘棋都快下不完了。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“你待会儿先别收，兴许朕今日还能再活一阵，到了晚些时候接着下。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“陛下那时候若真还能下棋，奴婢倒愿意一直陪您下。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你听出她是在笑你，也没同她计较，低头琢磨起方才那一手来。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "思来想去，你一把捞过一旁的棋盒，将自己原本要落的那颗放了回去。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“算了，不占你便宜，今日便下到这里。下一回咱们开一盘新的。”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“好。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她拿过棋盘来，打算将棋子分装回去。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你也伸手帮她捡了几颗，两个人忙活了一阵，才发现你把黑白棋子全丢进了同一个盒子里。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“陛下您还是别帮忙了。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你十分痛快地把棋盒也交给了她。",
+   "text": "你原本还打算将她方才那几手棋好好记下来，闻言也只好作罢。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10560,8 +10388,8 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你如今赏人东西最不痛快的便是这一点，想了想，便问她。",
-   "focus": "girl",
+   "text": "你如今赏人东西最不痛快的便是这一点。",
+   "focus": "emperor",
    "duet": true,
    "place": "chess",
    "time": "",
@@ -10571,7 +10399,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“到时候朕再赏你，你还想要什么？”",
+   "text": "“等过了初八，朕再赏你。”",
    "focus": "emperor",
    "duet": true,
    "place": "chess",
@@ -10582,7 +10410,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "青葙",
-   "text": "“哪有这么多想要的东西。”",
+   "text": "“那便等过了初八再说吧。”",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10645,10 +10473,67 @@ globalThis.EmperorV03Script = {
    "cue": "",
    "shade": "",
    "continuation": false
+  }
+ ],
+ "E17-02::C·当天赦免确已办成且她回宫之后": [
+  {
+   "speaker": "旁白",
+   "text": "青葙在棋盘前坐下，还没落子，便先道了声谢。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“行了，今日的事不必再谢。”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
   },
   {
    "speaker": "旁白",
-   "text": "后来你也没再问她想要什么。",
+   "text": "她笑着问你要哪边的棋。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“今日朕想赢，黑子归朕。”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "她将黑子推到你跟前。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“那可得陛下自己赢。”",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10705,7 +10590,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "到了该收棋的时候，你也没问方才是谁赢了，只将她还没收好的几个棋子捡回去。",
+   "text": "到了该收棋的时候，你也没问方才是谁赢了，只将她还没收好的几个棋子捡了回去。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10715,10 +10600,10 @@ globalThis.EmperorV03Script = {
    "continuation": false
   }
  ],
- "E17-02::D": [
+ "E17-02::chess_D_wait": [
   {
    "speaker": "旁白",
-   "text": "青葙陪你下了半天棋，忽然打发内侍去看看父亲可还缺些什么。",
+   "text": "你叫人拿了棋盘来，同青葙下了一阵。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10729,7 +10614,42 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "你等人走远了，问她。",
+   "text": "她棋下得不大快，你便也不催她，待下了半局，叫内侍先将棋盘收了。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E17-02::chess_D_palace": [
+  {
+   "speaker": "旁白",
+   "text": "周怀仁在别处歇息，你同青葙下了会儿棋。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你叫内侍去问周怀仁歇得如何，不多时，内侍来回话，说周怀仁已经起身了。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“陛下，这盘先留着么？”",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -10740,150 +10660,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "赵衡",
-   "text": "“你爹也会下棋么？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“会啊。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“下得过你么？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“不大下得过。他从前输给我，便叫我去认药材，说女儿家整日坐在那儿下什么棋。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你忍不住笑出了声，笑着笑着又想起来，周怀仁当年在殿里同你争论先帝那桩案子的时候，自己从来没听他说起过他的女儿。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“你从前都在家里同他学东西？”",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“他得空才教我，有时候回来太晚，我都已经睡了。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "她说着，伸手取了颗棋子。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你当年是批过周家的旨意的，至于那一日他们家里原本过着什么样的日子，倒还真没想过。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“陛下，该您了。”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你低头看着棋盘，见她还在等你，便伸手去下棋，谁知指尖碰到了先前已经搁在那里的棋子。",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "青葙",
-   "text": "“……您再瞧瞧？”",
-   "focus": "girl",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你定睛一看，只好又把手收了回来。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chess",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "赵衡",
-   "text": "“朕先歇一会儿。”",
+   "text": "“留着吧，咱们过去瞧瞧。”",
    "focus": "emperor",
    "duet": true,
    "place": "chess",
@@ -10894,7 +10671,31 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她笑了起来，你也跟着笑了一声。",
+   "text": "她将棋盒搁在一旁，随你起身去了。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "E17-02::chess_D_missed": [
+  {
+   "speaker": "旁白",
+   "text": "你同青葙在棋盘两边坐了好一阵。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chess",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "后来她将棋子一颗颗收了，你也伸手帮着捡了几颗，随手放进她递过来的棋盒里。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -11007,24 +10808,13 @@ globalThis.EmperorV03Script = {
    "continuation": false
   }
  ],
- "E17-03::用饭·通用": [
+ "E17-03::散步·通用": [
   {
    "speaker": "旁白",
-   "text": "你叫人另添了一副碗筷，等青葙坐下来，才将自己跟前的盘子往外挪了挪。",
+   "text": "你同青葙在御花园里转了一圈，走累了便在亭中坐坐，后来才沿着园中的小径回了御前。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "两个人就着桌上的菜各自吃了些东西，等撤了碗筷，又接着去办今日的事。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11045,7 +10835,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "到了时辰，她拿了棋盒来收子，你还在低头看那盘没下完的棋。",
+   "text": "到了该收棋的时候，她拿了棋盒来收子，你还在低头看那盘没下完的棋。",
    "focus": "girl",
    "duet": true,
    "place": "chess",
@@ -11243,13 +11033,13 @@ globalThis.EmperorV03Slots = {
    "continuation": false
   }
  ],
- "REVEAL_MEAL": [
+ "REVEAL_WALK": [
   {
    "speaker": "旁白",
-   "text": "你叫人备了些吃食，青葙坐下来时，只叫人替她拿了个小碟子。",
+   "text": "你同青葙走到园里，经过一处岔路时，忽然想起周怀仁已经在牢中关了好些年。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11257,10 +11047,10 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "赵衡",
-   "text": "“你在外头同你爹吃的什么？”",
+   "text": "“你爹今日出来，还认得外头的路么？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11268,21 +11058,10 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "青葙",
-   "text": "“寻常饭菜。他起初还说吃不下多少，后来倒比我先搁的筷子。”",
+   "text": "“认得几条。从前常去的一家铺子倒不在了，他站在那里认了好一会儿。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
-   "time": "",
-   "cue": "",
-   "shade": "",
-   "continuation": false
-  },
-  {
-   "speaker": "旁白",
-   "text": "你听着，原还想叫御膳房给周怀仁也预备些东西，想起人家今日已经在外头吃过了饭，便没吩咐下去。",
-   "focus": "emperor",
-   "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11290,10 +11069,10 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "赵衡",
-   "text": "“往后他想吃什么，你只管告诉朕。”",
+   "text": "“后来呢？”",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11301,10 +11080,10 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "青葙",
-   "text": "“陛下等见着他，自己问吧。”",
+   "text": "“后来我便领他去别处了。”",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11312,10 +11091,32 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "旁白",
-   "text": "你点了点头，挪过一碟菜来。",
+   "text": "你点了点头，往前走了几步，听见她在身后叫你。",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“陛下，留神脚下。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "garden",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你低头一看，才发现前头还有一级石阶。",
    "focus": "emperor",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11323,10 +11124,10 @@ globalThis.EmperorV03Slots = {
   },
   {
    "speaker": "旁白",
-   "text": "她没动那碟菜，挑了块点心吃。",
+   "text": "你迈了过去，等她走到身边，才同她接着往前走。",
    "focus": "girl",
    "duet": true,
-   "place": "chamber",
+   "place": "garden",
    "time": "",
    "cue": "",
    "shade": "",
@@ -11448,7 +11249,7 @@ globalThis.EmperorV03Slots = {
  "REVEAL_DUSK_TALKED": [
   {
    "speaker": "旁白",
-   "text": "午后你倒又同她说了些闲话，眼看天色暗下来，便渐渐不说了。",
+   "text": "午后你又同她待了一阵，转眼便到了日暮。",
    "focus": "girl",
    "duet": true,
    "place": "chamber",
@@ -12010,6 +11811,177 @@ globalThis.EmperorV03Slots = {
    "focus": "girl",
    "duet": true,
    "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "FATHER_LUNCH_CHESS": [
+  {
+   "speaker": "旁白",
+   "text": "过了片刻，你忽然想起一件事来。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "赵衡",
+   "text": "“青葙的棋倒下得不错，是你教的？”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "周怀仁",
+   "text": "“小时候教过她几回。”",
+   "focus": "none",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“后来他下不过我，就不肯同我下了。每回输了便叫我去认药材。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "周怀仁",
+   "text": "“那是叫你用功，又不是下不过你。”",
+   "focus": "none",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "你忍不住笑了起来。",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "青葙倒也没同父亲争，只低头给他添了些饭。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "FATHER_LUNCH_GARDEN": [
+  {
+   "speaker": "赵衡",
+   "text": "“你女儿倒认得不少花草，前些日子在御花园里，朕还要问她那些花叫什么。”",
+   "focus": "emperor",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "周怀仁",
+   "text": "“她小时候常跟着草民认些草木。”",
+   "focus": "none",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“爹那时还要考我，认错了便叫我重新认一遍。”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "周怀仁",
+   "text": "“你那时候倒有好些认不准的。”",
+   "focus": "none",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "青葙",
+   "text": "“后来不也认得了么？”",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "周怀仁笑了一声，倒没再同她理论。",
+   "focus": "girl",
+   "duet": true,
+   "place": "chamber",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  }
+ ],
+ "COURT_LATE_NOTE": [
+  {
+   "speaker": "旁白",
+   "text": "只是问明这些，离午时已经不远了。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
+   "time": "",
+   "cue": "",
+   "shade": "",
+   "continuation": false
+  },
+  {
+   "speaker": "旁白",
+   "text": "再拟赦书、叫刑部核明案牒，今日是赶不及了。",
+   "focus": "none",
+   "duet": false,
+   "place": "study",
    "time": "",
    "cue": "",
    "shade": "",

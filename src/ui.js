@@ -356,7 +356,7 @@ function syncStageAudio(c, line) {
  } else if (
   c.key === "K05" ||
   c.key === "pardon_return" ||
-  ((c.key.startsWith("meal_") || c.key.startsWith("chess_")) && !(today && today.father && today.father.includes("未获救")))
+  ((c.key.startsWith("meal_") || c.key.startsWith("walk_") || c.key.startsWith("chess_")) && !(today && today.father && today.father.includes("未获救")))
  ) {
   nextMood = "dawn";
  }

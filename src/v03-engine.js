@@ -8,8 +8,7 @@ const TIMES = ["上午", "下午"];
 
 const ACTIONS = {
  court:   { id: "court",   name: "照常上朝",     window: "AM",  cat: "initial", desc: "处置朝中待议的赈银之事。" },
- diet:    { id: "diet",    name: "更换今日膳食", window: "AM",  cat: "initial", desc: "撤去原定的鱼菜，看看换一顿饭有何不同。" },
- kitchen: { id: "kitchen", name: "查问御膳房",   window: "ANY", cat: "initial", desc: "查一查今日食单与经手记录。" },
+ diet:    { id: "diet",    name: "查验今日膳食", window: "AM",  cat: "initial", desc: "查问御膳房，撤去今日原定的鱼菜。" },
  out:     { id: "out",     name: "出宫暂避",     window: "PM",  cat: "initial", desc: "到别苑暂住，看换一处地方能否避过日暮的病发。" },
  consult: { id: "consult", name: "召太医问诊",   window: "ANY", cat: "initial", desc: "请太医诊脉，问明日暮剧痛的缘由。" },
  ask:     { id: "ask",     name: "询问宫女",     window: "ANY", cat: "core",    desc: "屏退左右，问清她那回病发时为何有异样。" },
@@ -19,13 +18,13 @@ const ACTIONS = {
  roster:  { id: "roster",  name: "查旧案经手医官", window: "ANY", cat: "core",  desc: "核对太医院旧录，追查当年看过先帝病势的医官。" },
  deep:    { id: "deep",    name: "深入观察病势", window: "PM",  cat: "core",    desc: "再次试治，留意这回熬过酉时后病势如何。" },
  pardon:  { id: "pardon",  name: "拟赦令并送达", window: "ANY", cat: "core",    desc: "依她所求拟赦书，须在午时前送达刑部。", repeatDesc: "曾办成此事；若想今日再赦，仍须午前送达。" },
- meal:    { id: "meal",    name: "一道用饭",     window: "ANY", cat: "social",  desc: "叫青葙坐下来，一道吃些东西。" },
+ meal:    { id: "meal",    name: "一道散步",     window: "ANY", cat: "social",  desc: "往御花园走走，叫青葙陪你。" },
  chess:   { id: "chess",   name: "一道下棋",     window: "ANY", cat: "social",  desc: "摆出棋盘，同青葙下一局棋。" },
  rescue:  { id: "rescue",  name: "赦接周太医",   window: "AM",  cat: "endgame", desc: "在午时前赦出周怀仁，并接他入宫。" },
  treat:   { id: "treat",   name: "请周太医诊治", window: "PM",  cat: "endgame", desc: "请已经接入宫的周怀仁依当年所见与现今病况诊治。" }
 };
 
-const INITIAL_IDS = ["court", "diet", "kitchen", "out", "consult"];
+const INITIAL_IDS = ["court", "diet", "out", "consult"];
 const SOCIAL_IDS = ["meal", "chess"];
 
 const S = () => globalThis.EmperorV03Script || {};
@@ -169,9 +168,12 @@ function createEngine() {
    k13Played: false,
    pardonEverSucceeded: false,
    mealEver: false,
+   walkEver: false,
    chessEver: false,
    fatherCoreLunchRead: false,
    pardonEchoPlayed: false,
+   e1600APlayed: false,
+   e1600CPlayed: false,
    announcedCards: new Set(),
    social: new Set()
   },
@@ -236,36 +238,34 @@ function createEngine() {
   return s.slots.filter(Boolean).map(x => x.id);
  }
 
- // Determine applicable unseen social version keys for the current slots & stage (docs/30 §3.1, §3.7)
+ // Determine applicable unseen social version keys for the current slots & stage (docs/32 32-PRG-04/05)
  function applicableSocialVersions(id) {
+  const pfx = id === "meal" ? "walk" : id;
   const st = socialStage(s.mem);
   const am = s.slots[0]?.id || null;
   const pm = s.slots[1]?.id || null;
   if (st === "D") {
    if (am === "rescue") {
-    return [`${id}_D_palace`];
+    return [`${pfx}_D_palace`];
    }
    const vers = [];
-   if (!am || am === id) vers.push(`${id}_D_wait`);
-   if (!pm || pm === id) vers.push(`${id}_D_missed`);
+   if (!am || am === id) vers.push(`${pfx}_D_wait`);
+   if (!pm || pm === id) vers.push(`${pfx}_D_missed`);
    if (!vers.length) {
-    return [`${id}_D_wait`, `${id}_D_missed`];
+    return [`${pfx}_D_wait`, `${pfx}_D_missed`];
    }
    return vers;
   }
   if (st === "B" && am === "leave") {
-   return [`${id}_C`];
+   return [`${pfx}_C`];
   }
   if (st === "C") {
-   if (id === "meal" && am === "pardon" && has("court")) {
-    return ["meal_C_pardon"];
+   if (am === "pardon") {
+    return has("court") ? [`${pfx}_C_pardon`] : [`${pfx}_C_pardon_fail`];
    }
-   if (id === "chess" && am === "pardon" && !has("court")) {
-    return ["chess_C_pardon_fail"];
-   }
-   return [`${id}_C`];
+   return [`${pfx}_C`];
   }
-  return [`${id}_${st}`];
+  return [`${pfx}_${st}`];
  }
 
  function isSocialFresh(id) {
@@ -284,7 +284,11 @@ function createEngine() {
    return avail;
   }
   for (const id of INITIAL_IDS) {
-   if (!has(id)) avail.add(id);
+   if (id === "diet") {
+    if (!(has("diet") && has("kitchen"))) avail.add("diet");
+   } else if (!has(id)) {
+    avail.add(id);
+   }
   }
   if (has("anomaly") && !has("ask")) avail.add("ask");
   if (has("consult") && !has("archive")) avail.add("archive");
@@ -326,7 +330,7 @@ function createEngine() {
    "rescue", "treat",
    "leave", "pardon", "roster", "deep",
    "trial", "ask", "archive",
-   "court", "diet", "kitchen", "out", "consult",
+   "court", "diet", "out", "consult",
    "meal", "chess"
   ];
   for (const id of order) {
@@ -339,7 +343,7 @@ function createEngine() {
     }
    } else if (id === "pardon" && has("pardon")) {
     isFolded = true;
-   } else if (SOCIAL_IDS.includes(id) && !isSocialFresh(id)) {
+   } else if (SOCIAL_IDS.includes(id) && (socialStage(s.mem) === "D" || !isSocialFresh(id))) {
     isFolded = true;
    }
    if (isFolded) folded.push(id);
@@ -376,7 +380,7 @@ function createEngine() {
   let isNewStory = false;
   if (isSocial) {
    isNew = s.firstSeenRound[id] === s.round;
-   isNewStory = !isNew && isSocialFresh(id);
+   isNewStory = !isNew && socialStage(s.mem) !== "D" && isSocialFresh(id);
   } else if (!INITIAL_IDS.includes(id)) {
    isNew = s.firstSeenRound[id] === s.round;
   }
@@ -581,19 +585,6 @@ function createEngine() {
 
  // === Dynamic Story Adaptation Helpers (docs/28 §1.2, §2.1–§2.4, §3.2, §4.3) ===
 
- // docs/28 §2.1: Delayed court (s.round >= 3) adapts ONLY Zhao Heng's recall, leaving 户部尚书 untouched
- function adaptDelayedCourt(lines) {
-  if (s.round < 3) return lines;
-  return lines.map(l => {
-   if (l.speaker === "户部尚书") return l;
-   let text = l.text
-    .replace("你昨日在这张椅子上坐了整整一个上午", "你头一回在这张椅子上坐了整整一个上午")
-    .replace("今日两位大人还穿着昨日那身朝服", "今日两位大人还穿着头一回那身朝服")
-    .replace("你叫户部将昨日争执许久的两笔账都报了上来。", "你叫户部将头一回争执许久的两笔账都报了上来。")
-    .replace("昨日你光听他们争谁该出这笔钱", "那一回你光听他们争谁该出这笔钱");
-   return text === l.text ? l : { ...l, text };
-  });
- }
 
  // docs/28 §2.2: K02 delayed wording when s.round >= 4
  function adaptDelayedK02(lines, isEntranceA, sawDoctorToday) {
@@ -623,43 +614,16 @@ function createEngine() {
   });
  }
 
- // docs/28 §2.3 & §2.4: K03 exact 4-way matrix + cnNum death count
- function adaptK03(lines, sawDoctor, sawCourt) {
+ // docs/28 §2.4 + docs/34 体验-46 (34-PRG-04): K03 adapts ONLY cnNum death count
+ function adaptK03(lines) {
   const deathStr = `${cnNum(s.round - 1)}回`;
-  const origSentence = "这几日你也不是没同旁人提过昨日的事，可无论是太医还是朝中那些大臣，一个个都拿看病人的眼神看你。";
-  let replacement;
-  if (sawDoctor && sawCourt) {
-   replacement = "这几日你也不是没同旁人提过那些怪事，可无论是太医还是朝中那些大臣，一个个都拿看病人的眼神看你。";
-  } else if (sawDoctor && !sawCourt) {
-   replacement = "太医听你问起那些怪话，也只拿看病人的眼神看你。";
-  } else if (!sawDoctor && sawCourt) {
-   replacement = "朝中那些大臣不知道你这几个八月初八是怎么过的，只当你今日办事格外利落。";
-  } else {
-   replacement = "这几日你自己都快弄不清楚了，只当是病得糊涂。";
-  }
   return lines.map(l => {
-   let text = l.text.replaceAll("三回", deathStr).replace(origSentence, replacement);
+   const text = l.text.replaceAll("三回", deathStr);
    return text === l.text ? l : { ...l, text };
   });
  }
 
- // docs/28 §2.3: K04 delayed recall + priorDoctorAtDusk strictly from prior rounds
- function adaptK04(lines, priorDoctorAtDusk) {
-  return lines.map(l => {
-   let text = l.text;
-   if (s.round >= 4) {
-    text = text.replace("再找到一个记得昨日的人", "再找到一个记得这些事的人");
-   }
-   text = text.replace(
-    "尤其是你每回病发之后，太医都说过些什么，你是一句也不晓得。",
-    priorDoctorAtDusk
-     ? "尤其是有太医在场的时候，病发之后他说过些什么，你是一句也不晓得。"
-     : "尤其是你每回昏过去以后究竟发生了什么，你竟是一点儿也不知道。"
-   );
-   return text === l.text ? l : { ...l, text };
-  });
- }
-
+ // docs/32 体验-11 & 体验-38: Delayed consult dynamic replacement only (Round 2 prose untouched)
  function adaptDelayedConsult(lines) {
   if (s.round < 3 && !s.dayStartF.mutual) return lines;
   let out = lines.slice();
@@ -668,106 +632,15 @@ function createEngine() {
   const deathStr = cnNum(s.round - 1);
   return out.map(l => {
    let text = l.text
+    .replace("“昨日。”", "“已有几日了。”")
+    .replace("昨日你光顾着疼了，哪有那个闲工夫分辨先疼的是哪里？", "前几回你光顾着疼了，哪有那个闲工夫分辨先疼的是哪里？")
     .replace("朕昨夜已经死过一回了吧？", `朕已经死过${deathStr}回了吧？`)
-    .replace("没什么异样……哦，对了，午膳的鱼不太新鲜。", "他有一日午膳吃的鱼不大新鲜，旁的倒想不出有什么异样。");
+    .replace("没什么异样……哦，对了，午膳的鱼不太新鲜。", "他有一日午膳吃的鱼不大新鲜，旁的倒没留意。");
    return text === l.text ? l : { ...l, text };
   });
  }
 
- function adaptDelayedDiet(lines) {
-  if (s.round < 3) return lines;
-  return lines.map(l => {
-   let text = l.text
-    .replaceAll("昨日一模一样的鱼", "头一回一模一样的鱼")
-    .replaceAll("昨日那道鱼", "头一回那道鱼")
-    .replace("你昨日的最后一顿饭没吃好，今日自然不能再亏待自己", "昨日怎么样暂且不论，今日总不能再亏待自己");
-   return text === l.text ? l : { ...l, text };
-  });
- }
 
- function adaptDelayedKitchen(lines) {
-  if (s.round < 3) return lines;
-  return lines.map(l => {
-   let text = l.text
-    .replace("朕昨晚上死了", "朕死了好几回")
-    .replace("朕昨日吃的那道鱼", "朕头一回吃的那道鱼");
-   return text === l.text ? l : { ...l, text };
-  });
- }
-
- // docs/28 §1.2: Combined diet + meal verbatim adaptations returning { lines, eatenMatcher }
- function adaptCombinedDietMeal(lines, variant) {
-  const base = { time: "午间", place: "chamber", duet: true };
-  if (variant === "A") {
-   const out = [];
-   for (let i = 0; i < lines.length; i++) {
-    const l = { ...lines[i], ...base };
-    if (l.text === "到了吃饭的时候，你叫青葙也坐下。") {
-     out.push({ ...l, text: "你叫青葙也坐下。" });
-    } else if (l.text === "你也不叫人添菜了。") {
-     // Merge with next line per docs/28 §1.2 A
-     out.push({
-      ...l,
-      text: "你也不叫人添菜了。两个人就着那两样小菜吃了一阵，你也将碗里的面吃完了，总算有几句话说的不是你什么时候死。"
-     });
-     if (lines[i + 1] && lines[i + 1].text.includes("两个人各自吃了一阵")) i++;
-    } else {
-     out.push(l);
-    }
-   }
-   return { lines: out, eatenPred: l => l.text.includes("你也将碗里的面吃完了") };
-  }
-  if (variant === "B") {
-   const out = [];
-   for (let i = 0; i < lines.length; i++) {
-    const l = { ...lines[i], ...base };
-    if (l.text.includes("你叫青葙过来看今日的饭菜")) {
-     out.push({
-      ...l,
-      text: "你叫青葙也坐下吃。想起头一回熬到戌时，那一桌好菜竟只能闻闻味道，你便伸手取了筷子，将两样小菜都往自己跟前挪了挪。"
-     });
-     // Skip lines 1 & 2 (through "将两个盘子都挪到自己跟前。")
-     while (i + 1 < lines.length && !lines[i].text.includes("将两个盘子都挪到自己跟前")) i++;
-    } else if (l.text.includes("青葙看着桌上那几道菜，忽然问你")) {
-     out.push({ ...l, text: "青葙低头瞧了瞧你碗里的面，忽然问你。" });
-    } else if (l.text.includes("奴婢小时候不爱吃饭，我爹便拿汤给我泡着吃")) {
-     out.push({ ...l, text: "“奴婢小时候不爱吃饭，我爹便拿汤给我泡着吃。陛下若嫌面吃得腻，不如将这两样小菜拌些进去试试？”" });
-    } else if (l.text.includes("你本来连饭都不大想吃了")) {
-     out.push({
-      ...l,
-      text: "你本来连面都不大想吃了，听她说得颇有意思，便拣了些小菜拌进去。这一顿倒也吃了个干净。"
-     });
-     if (lines[i + 1] && lines[i + 1].text.includes("一口一口将饭也吃完了")) i++;
-    } else if (l.text.includes("这一道倒是可以叫他们明日也做")) {
-     out.push({ ...l, text: "“这个倒是可以叫他们明日也做。”" });
-    } else if (l.text.includes("明日奴婢再给您盛一碗便是，又用不着御厨")) {
-     out.push({ ...l, text: "“明日奴婢再替您拌就是了，又用不着御厨。”" });
-    } else if (l.text.includes("你笑着点了点头，自己又舀了半勺汤")) {
-     out.push({ ...l, text: "你笑着点了点头。" });
-    } else {
-     out.push(l);
-    }
-   }
-   return { lines: out, eatenPred: l => l.text.includes("这一顿倒也吃了个干净") };
-  }
-  if (variant === "C") {
-   const out = lines.map(l => {
-    const c = { ...l, ...base };
-    if (c.text.includes("你将桌上还剩的那碟点心挪过去")) {
-     c.text = "你就着小菜将碗里的面吃完，把余下的那碟小菜朝她挪了挪。她这回倒没说够了，又动了一筷子。";
-    }
-    return c;
-   });
-   return { lines: out, eatenPred: l => l.text.includes("你就着小菜将碗里的面吃完") };
-  }
-  // Repeat generic meal (E17-03)
-  const out = [
-   { speaker: "", text: "你叫人另添了一副碗筷，等青葙坐下来，才将两样小菜往外挪了挪。", ...base },
-   { speaker: "", text: "你就着菜把面吃完，她也吃了些东西。", ...base },
-   { speaker: "", text: "等撤了碗筷，又接着去办今日的事。", ...base }
-  ];
-  return { lines: out, eatenPred: l => l.text.includes("你就着菜把面吃完") };
- }
 
  function trimRosterAfterTruth(lines) {
   const keepEndIdx = findAnchor(lines, l => l.text.includes("果然再没有相应的姓名"), "E15-02 trim keepEnd");
@@ -923,16 +796,20 @@ function createEngine() {
    return list;
   }
 
-  // Priority 7: Post-reveal subsequent mornings (E16-00::A or E16-00::C)
+  // Priority 7: Post-reveal subsequent mornings (E16-00::A or E16-00::C, each plays at most once per docs/32 体验-16)
   if (has("truth") && s.seen.k12Played) {
    if (s.pending.prevRescueNoTreat) {
     s.pending.prevRescueNoTreat = false;
-    const lines = stampScene(
-     normalizeSpeakers(cloneLines("E16-00::A", { time: "清晨", shade: "" }), curF.named, "E16-00A"),
-     curF, curToday, histCount
-    );
-    pushScene(list, "E16-00A", "清晨", "相认后的晨起", lines);
-   } else if (!s.seen.rescueEver) {
+    if (!s.seen.e1600APlayed) {
+     s.seen.e1600APlayed = true;
+     const lines = stampScene(
+      normalizeSpeakers(cloneLines("E16-00::A", { time: "清晨", shade: "" }), curF.named, "E16-00A"),
+      curF, curToday, histCount
+     );
+     pushScene(list, "E16-00A", "清晨", "相认后的晨起", lines);
+    }
+   } else if (!s.seen.rescueEver && !s.seen.e1600CPlayed) {
+    s.seen.e1600CPlayed = true;
     const lines = stampScene(
      normalizeSpeakers(cloneLines("E16-00::C", { time: "清晨", shade: "" }), curF.named, "E16-00C"),
      curF, curToday, histCount
@@ -998,7 +875,6 @@ function createEngine() {
    pardonAmNormalPending: false,
    pardonFailedToday: false,
    fatherInPalace: false,
-   pmConsumedAtNoon: false,
    treatedToday: false,
    truthRevealedToday: false,
    talkedAfterTruth: false
@@ -1016,170 +892,172 @@ function createEngine() {
    pushScene(scenes, "E13-00", "清晨", "八月初八", lines);
   }
 
-  function runSocialScene(id, slotIdx, opts = {}) {
-   const isCombinedMeal = id === "meal" && d.dietChanged && !d.dietEaten;
-   const timeLabel = (isCombinedMeal || opts.noonOverride) ? "午间" : TIMES[slotIdx];
+  function runSocialScene(id, slotIdx) {
+   const timeLabel = TIMES[slotIdx];
    const title = ACTIONS[id].name;
    const st = socialStage(s.mem);
-   const place = id === "chess" ? "chess" : "chamber";
-   const wasFirstMeal = !s.seen.mealEver;
-   const wasFirstChess = !s.seen.chessEver;
+   const sceneKey = id === "meal" ? `walk_${slotIdx}` : `chess_${slotIdx}`;
    let lines = [];
-   let mealVariant = "repeat";
-   let needsFirstInvite = false;
-   let ledgerText = id === "meal" ? "与青葙一道用饭。" : "与青葙下了一局棋。";
+   let ledgerText = id === "meal" ? "与青葙一道往御花园散步。" : "与青葙下了一局棋。";
 
-   if (d.truthRevealedToday) {
-    if (d.pardon) {
-     lines = cloneSlot(id === "meal" ? "REVEAL_MEAL" : "REVEAL_CHESS", { time: timeLabel, place, duet: true });
-     s.seen.social.add(`${id}_reveal_today`);
-    } else {
-     const key = id === "meal" ? "E17-01::D·午时已过，父亲当日未获救" : "E17-02::D·午时以后，父亲未获救";
-     lines = cloneLines(key, { time: timeLabel, place, duet: true });
-     s.seen.social.add(`${id}_D_missed`);
-    }
-    d.talkedAfterTruth = true;
-   } else if (st === "D") {
-    if (d.fatherInPalace) {
-     const seenKey = `${id}_D_palace`;
-     if (!s.seen.social.has(seenKey)) {
-      lines = cloneLines(id === "meal" ? "E17-01::D" : "E17-02::D", { time: timeLabel, place, duet: true });
-      if (id === "meal") {
-       // docs/30 §3.7: if short father core lunch was already read, skip the duplicated core Q&A
-       if (s.seen.fatherCoreLunchRead) {
-        const qaStart = findAnchor(lines, l => l.speaker === "周怀仁" && l.text.includes("陛下平日待你可好"), "E17-01D core start");
-        const qaEnd = findAnchor(lines, l => l.text.includes("倒是你原本夹的那块肉还在筷子上"), "E17-01D core end", qaStart);
-        lines = lines.slice(0, qaStart).concat(lines.slice(qaEnd + 1));
-       }
-       s.seen.fatherCoreLunchRead = true;
-      } else if (wasFirstChess) {
-       needsFirstInvite = true;
-      }
-      s.seen.social.add(seenKey);
-      ledgerText = id === "meal" ? "与青葙、周怀仁一道用饭。" : "与青葙下棋，谈及她父亲和从前的家事。";
+   if (id === "meal") {
+    // 一道散步 (docs/32 体验-27, 体验-31): preserve compiled chamber/garden places
+    if (d.truthRevealedToday) {
+     if (d.pardon) {
+      lines = cloneSlot("REVEAL_WALK", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_reveal_today");
      } else {
-      lines = cloneLines(id === "meal" ? "E17-03::用饭·通用" : "E17-03::下棋·通用", { time: timeLabel, place, duet: true });
+      lines = cloneLines("E17-01::walk_D_missed", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_D_missed");
      }
-    } else if (slotIdx === 0) {
-     // docs/30 §3.7: D AM wait always stays in-situation, never falls back to generic happy E17-03
-     lines = cloneLines(id === "meal" ? "E17-01::D·周怀仁尚未抵宫" : "E17-02::D·午前，人尚未到宫", { time: timeLabel, place, duet: true });
-     s.seen.social.add(`${id}_D_wait`);
-    } else {
-     // docs/30 §3.7: D PM missed father always stays silent/in-situation, never falls back to generic happy E17-03
-     lines = cloneLines(id === "meal" ? "E17-01::D·午时已过，父亲当日未获救" : "E17-02::D·午时以后，父亲未获救", { time: timeLabel, place, duet: true });
-     s.seen.social.add(`${id}_D_missed`);
-    }
-   } else if (st === "C") {
-    if (id === "chess" && d.pardonFailedToday) {
-     // docs/30 §3.7: C chess after actual pardon failure preserves normal chess_C full version
-     lines = cloneLines("E17-02::C·本回赦人实际失败以后", { time: timeLabel, place, duet: true });
-     s.seen.social.add("chess_C_pardon_fail");
-    } else if (id === "meal" && d.pardon) {
-     const seenKey = "meal_C_pardon";
-     if (!s.seen.social.has(seenKey)) {
-      lines = cloneLines("E17-01::C·当天赦免确已办成且她回宫之后", { time: timeLabel, place, duet: true });
-      s.seen.social.add(seenKey);
-      ledgerText = "与青葙一道吃了些东西。";
+     d.talkedAfterTruth = true;
+    } else if (st === "D") {
+     if (d.fatherInPalace) {
+      lines = cloneLines("E17-01::walk_D_palace", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_D_palace");
+     } else if (slotIdx === 0) {
+      lines = cloneLines("E17-01::walk_D_wait", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_D_wait");
      } else {
-      lines = cloneLines("E17-03::用饭·通用", { time: timeLabel, place, duet: true });
+      lines = cloneLines("E17-01::walk_D_missed", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_D_missed");
      }
-    } else {
-     const seenKey = `${id}_C`;
-     if (!s.seen.social.has(seenKey)) {
-      lines = cloneLines(id === "meal" ? "E17-01::C" : "E17-02::C", { time: timeLabel, place, duet: true });
-      s.seen.social.add(seenKey);
-      mealVariant = "C";
-      if ((id === "meal" && wasFirstMeal) || (id === "chess" && wasFirstChess)) {
-       needsFirstInvite = true;
-      }
-     } else {
-      lines = cloneLines(id === "meal" ? "E17-03::用饭·通用" : "E17-03::下棋·通用", { time: timeLabel, place, duet: true });
-      mealVariant = "repeat";
-     }
-    }
-   } else {
-    // Stage B (A is no longer schedulable; docs/30 §3.1 integrates A into B)
-    const seenKey = `${id}_B`;
-    if (!s.seen.social.has(seenKey)) {
-     if (id === "meal") {
-      const origB = cloneLines("E17-01::B", { time: timeLabel, place, duet: true });
-      if (isCombinedMeal) {
-       // docs/30 §3.1: combined diet+meal B uses original E17-01::B base + doc28 replacements
-       lines = origB;
+    } else if (st === "C") {
+     if (d.pardonFailedToday) {
+      lines = cloneLines("E17-01::walk_C_pardon_fail", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_C_pardon_fail");
+     } else if (d.pardon) {
+      if (!s.seen.social.has("walk_C_pardon")) {
+       lines = cloneLines("E17-01::walk_C_pardon", { time: timeLabel, duet: true });
+       s.seen.social.add("walk_C_pardon");
       } else {
-       const intro = cloneSlot("MEAL_B_INTRO", { time: timeLabel, place, duet: true });
-       const joinIdx = findAnchor(origB, l => l.text.includes("你愣了一下，忽然觉得这话颇有道理"), "E17-01::B join");
-       lines = intro.concat(origB.slice(joinIdx));
+       lines = cloneLines("E17-03::散步·通用", { time: timeLabel, duet: true });
       }
-      mealVariant = "B";
      } else {
-      // docs/30 §3.1: B first chess uses original E17-02::A verbatim
-      lines = cloneLines("E17-02::A", { time: timeLabel, place, duet: true });
+      if (!s.seen.social.has("walk_C")) {
+       lines = cloneLines("E17-01::walk_C", { time: timeLabel, duet: true });
+       s.seen.social.add("walk_C");
+      } else {
+       lines = cloneLines("E17-03::散步·通用", { time: timeLabel, duet: true });
+      }
      }
-     s.seen.social.add(seenKey);
     } else {
-     lines = cloneLines(id === "meal" ? "E17-03::用饭·通用" : "E17-03::下棋·通用", { time: timeLabel, place, duet: true });
-     mealVariant = "repeat";
-    }
-   }
-
-   if (id === "meal") s.seen.mealEver = true;
-   if (id === "chess") s.seen.chessEver = true;
-   if (needsFirstInvite && !isCombinedMeal) {
-    const invSlot = id === "meal" ? "FIRST_MEAL_INVITE" : "FIRST_CHESS_INVITE";
-    lines = cloneSlot(invSlot, { time: timeLabel, place, duet: true }).concat(lines);
-   }
-
-   lines = normalizeSpeakers(lines, curF.named, `${id}_${slotIdx}`);
-
-   // docs/28 §1.2: Combined diet + meal lunch with exact menu adaptations & DIET_EATEN anchor
-   const anchors = [];
-   if (isCombinedMeal) {
-    let dietVerify = cloneLines("E13-02::B", { time: "午间", place: "chamber", duet: true }).slice(0, 2);
-    dietVerify = adaptDelayedDiet(dietVerify).map(l => ({
-     ...l,
-     text: l.text.replace("临用膳前，她依例试了菜。", "临用膳前，青葙依例试了菜。")
-    }));
-    const adapted = adaptCombinedDietMeal(lines, mealVariant);
-    const invPrefix = (needsFirstInvite && mealVariant === "C")
-     ? cloneSlot("FIRST_MEAL_COMBINED_INVITE", { time: "午间", place: "chamber", duet: true })
-     : [];
-    lines = dietVerify.concat(invPrefix, adapted.lines);
-    d.dietEaten = true;
-    const eatenIdx = findAnchor(lines, adapted.eatenPred, `diet+meal DIET_EATEN (${mealVariant})`, dietVerify.length);
-    anchors.push({
-     match: eatenIdx,
-     apply: (_f, td) => {
-      td.diet = "午间已核对并实际食用改后的膳食。";
-      return { notice: "已核对并食用改后的膳食。", noticeType: "info" };
+     // Stage B
+     if (!s.seen.social.has("walk_B")) {
+      lines = cloneLines("E17-01::walk_B", { time: timeLabel, duet: true });
+      s.seen.social.add("walk_B");
+     } else {
+      lines = cloneLines("E17-03::散步·通用", { time: timeLabel, duet: true });
      }
-    });
-    ledger.push(["午间", "核对改后的膳食，与青葙一道用饭。"]);
+    }
+    s.seen.walkEver = true;
    } else {
-    ledger.push([timeLabel, ledgerText]);
+    // 一道下棋 (docs/32 体验-28, 体验-31, 28J first-chess invite)
+    const place = "chess";
+    const wasFirstChess = !s.seen.chessEver;
+    const chessInv = () => cloneSlot("FIRST_CHESS_INVITE", { time: timeLabel, place, duet: true });
+
+    if (d.truthRevealedToday) {
+     if (d.pardon) {
+      lines = cloneSlot("REVEAL_CHESS", { time: timeLabel, place, duet: true });
+      s.seen.social.add("chess_reveal_today");
+     } else {
+      lines = cloneLines("E17-02::chess_D_missed", { time: timeLabel, place, duet: true });
+      s.seen.social.add("chess_D_missed");
+     }
+     if (wasFirstChess) lines = chessInv().concat(lines);
+     d.talkedAfterTruth = true;
+    } else if (st === "D") {
+     if (d.fatherInPalace) {
+      lines = cloneLines("E17-02::chess_D_palace", { time: timeLabel, place, duet: true });
+      if (wasFirstChess) {
+       lines = [
+        { speaker: "旁白", text: "周怀仁在别处歇息。", time: timeLabel, place, duet: true },
+        ...chessInv(),
+        { speaker: "旁白", text: "你们下了会儿棋。", time: timeLabel, place, duet: true },
+        ...lines.slice(1)
+       ];
+      }
+      s.seen.social.add("chess_D_palace");
+     } else if (slotIdx === 0) {
+      lines = cloneLines("E17-02::chess_D_wait", { time: timeLabel, place, duet: true });
+      if (wasFirstChess) {
+       lines = chessInv().concat(lines.slice(1));
+      }
+      s.seen.social.add("chess_D_wait");
+     } else {
+      lines = cloneLines("E17-02::chess_D_missed", { time: timeLabel, place, duet: true });
+      if (wasFirstChess) lines = chessInv().concat(lines);
+      s.seen.social.add("chess_D_missed");
+     }
+    } else if (st === "C") {
+     if (d.pardonFailedToday) {
+      lines = cloneLines("E17-02::C·本回赦人实际失败以后", { time: timeLabel, place, duet: true });
+      if (wasFirstChess) {
+       lines = [
+        { speaker: "旁白", text: "你叫人拿了棋盘来，问青葙愿不愿意陪你下棋。", time: timeLabel, place, duet: true },
+        { speaker: "旁白", text: "她坐到对面，你却迟迟没落第一颗子。", time: timeLabel, place, duet: true },
+        { speaker: "旁白", text: "她等了等，问要不要她先来。", time: timeLabel, place, duet: true },
+        ...lines.slice(2)
+       ];
+      }
+      s.seen.social.add("chess_C_pardon_fail");
+     } else if (d.pardon) {
+      if (!s.seen.social.has("chess_C_pardon")) {
+       lines = cloneLines("E17-02::C·当天赦免确已办成且她回宫之后", { time: timeLabel, place, duet: true });
+       if (wasFirstChess) lines = chessInv().concat(lines);
+       s.seen.social.add("chess_C_pardon");
+      } else {
+       lines = cloneLines("E17-03::下棋·通用", { time: timeLabel, place, duet: true });
+      }
+     } else {
+      if (!s.seen.social.has("chess_C")) {
+       lines = cloneLines("E17-02::C", { time: timeLabel, place, duet: true });
+       if (wasFirstChess) lines = chessInv().concat(lines);
+       s.seen.social.add("chess_C");
+      } else {
+       lines = cloneLines("E17-03::下棋·通用", { time: timeLabel, place, duet: true });
+      }
+     }
+    } else {
+     // Stage B
+     if (!s.seen.social.has("chess_B")) {
+      lines = cloneLines("E17-02::A", { time: timeLabel, place, duet: true });
+      s.seen.social.add("chess_B");
+     } else {
+      lines = cloneLines("E17-03::下棋·通用", { time: timeLabel, place, duet: true });
+     }
+    }
+    s.seen.chessEver = true;
    }
 
-   const stamped = stampScene(lines, curF, curToday, baseHistCount, anchors);
-   pushScene(scenes, `${id}_${slotIdx}`, timeLabel, title, stamped);
+   lines = normalizeSpeakers(lines, curF.named, sceneKey);
+   ledger.push([timeLabel, ledgerText]);
+   const stamped = stampScene(lines, curF, curToday, baseHistCount);
+   pushScene(scenes, sceneKey, timeLabel, title, stamped);
   }
 
   function execAction(id, slotIdx) {
    const timeLabel = TIMES[slotIdx];
    if (id === "court") {
     d.wentCourt = true;
-    const base = adaptDelayedCourt(cloneLines("E12-01", { time: "上午", place: "study", duet: false }));
+    const base = cloneLines("E12-01", { time: "上午", place: "study", duet: false });
     const splitIdx = findAnchor(base, l => l.text.startsWith("散朝后，"), "E12-01 split");
     const xingbu = cloneSlot("COURT_XINGBU", { time: "上午", place: "study", duet: false });
     let insert = xingbu;
     if (s.seen.pardonAsked) {
      insert = xingbu.slice(0, 1).concat(cloneSlot("COURT_REACTION", { time: "上午", place: "study", duet: false }));
     }
-    const merged = base.slice(0, splitIdx).concat(insert, base.slice(splitIdx));
+    let merged = base.slice(0, splitIdx).concat(insert, base.slice(splitIdx));
+    if (s.seen.pardonAsked) {
+     merged = merged.concat(cloneSlot("COURT_LATE_NOTE", { time: "上午", place: "study", duet: false }));
+    }
     s.mem.add("court");
     s.f.court = true;
+    const courtCommitIdx = findAnchor(merged, l => l.text.includes("有的事情只要换个人来领，便能早办上许多"), "E12-01 COURT_KNOWN");
     const stamped = stampScene(merged, curF, curToday, baseHistCount, [
      {
-      match: -1,
+      match: courtCommitIdx,
       apply: (f) => {
        f.court = true;
        return { notice: "已议定赈银，并掌握急旨直递的办法。", noticeType: "info" };
@@ -1200,52 +1078,60 @@ function createEngine() {
 
    if (id === "diet") {
     d.dietChanged = true;
-    let lines = adaptDelayedDiet(cloneLines("E13-02::A", { time: "上午", place: "chamber", duet: true }));
-    lines = normalizeSpeakers(lines, curF.named, "E13-02A");
+    const studyLines = cloneLines("E13-02::A_INTRO", { time: "上午", place: "study", duet: false })
+     .concat(s.round === 2 ? cloneLines("E13-02::A_R2", { time: "上午", place: "study", duet: false }) : [])
+     .concat(cloneLines("E13-02::A_CHECK", { time: "上午", place: "study", duet: false }));
+    let orderLines = cloneLines("E13-02::A_ORDER", { time: "上午", place: "chamber", duet: true });
+    if (curF.named) {
+     orderLines = orderLines.map(l => (
+      l.text.includes("不多时，宫女便将御膳房新拟的食单拿来给你看。")
+       ? { ...l, text: l.text.replace("不多时，宫女便将御膳房新拟的食单拿来给你看。", "不多时，青葙便将御膳房新拟的食单拿来给你看。") }
+       : l
+     ));
+    }
+    orderLines = normalizeSpeakers(orderLines, curF.named, "E13-02A");
+    const lines = studyLines.concat(orderLines);
+    s.mem.add("kitchen");
+    s.f.kitchen = true;
+    const checkIdx = findAnchor(lines, l => l.text.includes("连根鱼骨头也找不到了"), "E13-02A KITCHEN_KNOWN");
     const ordIdx = findAnchor(lines, l => l.text.includes("才许御膳房照单预备"), "E13-02A DIET_ORDERED");
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
-      match: ordIdx,
-      apply: (_f, td) => { td.diet = "已命撤去原定鱼菜。"; }
-     }
-    ]);
-    pushScene(scenes, "E13-02A", "上午", "更换今日膳食", stamped);
-    ledger.push(["上午", "命人撤去原定鱼菜，改拟食单。"]);
-    return;
-   }
-
-   if (id === "kitchen") {
-    const bKey = d.dietChanged ? "E13-03::B1" : (slotIdx === 0 ? "E13-03::B2" : "E13-03::B3");
-    let lines = cloneLines("E13-03::A", { time: timeLabel, place: "study", duet: false })
-     .concat(cloneLines(bKey, { time: timeLabel, place: "study", duet: false }))
-     .concat(cloneLines("E13-03::C", { time: timeLabel, place: "study", duet: false }));
-    lines = adaptDelayedKitchen(lines);
-    s.mem.add("kitchen");
-    s.f.kitchen = true;
-    const stamped = stampScene(lines, curF, curToday, baseHistCount, [
+      match: checkIdx,
+      apply: (f) => { f.kitchen = true; }
+     },
      {
-      match: -1,
-      apply: (f) => {
-       f.kitchen = true;
-       return { notice: "已核查本回食单和经手记录，第一回的食物已无法查验。", noticeType: "info" };
+      match: ordIdx,
+      apply: (_f, td) => {
+       td.diet = "已命撤去原定鱼菜。";
+       return { notice: "已核查膳食记录，改换今日午膳。", noticeType: "info" };
       }
      }
     ]);
-    pushScene(scenes, "E13-03", timeLabel, "查问御膳房", stamped);
-    ledger.push([timeLabel, "查问御膳房，核对食单与试菜经手分工，本回记录未见异常；第一回膳食无从复查。"]);
+    pushScene(scenes, "E13-02A", "上午", "查验今日膳食", stamped);
+    ledger.push(["上午", "查问御膳房，核对食单及当值名册，撤去原定鱼菜。"]);
     return;
    }
 
    if (id === "out") {
     d.wentOut = true;
-    let lines = cloneLines("E12-03", { time: "下午", place: "street", duet: true });
-    if (s.round >= 3) {
-     lines = lines.map(l => {
-      const t = l.text
-       .replace("今日还会不会有昨日的事", "今日还会不会有头一回的事")
-       .replace("昨日疼起来的时候你正在寝殿里", "头一回疼起来的时候你正在寝殿里");
-      return t === l.text ? l : { ...l, text: t };
-     });
+    let lines;
+    if (has("trial")) {
+     const headKey = (d.truthRevealedToday || has("truth"))
+      ? "E12-03::延命后补往别苑·已揭晓"
+      : "E12-03::延命后补往别苑·未揭晓";
+     lines = cloneLines(headKey, { time: "下午", place: "street", duet: true })
+      .concat(cloneLines("E12-03::延命后补往别苑·共用正文", { time: "下午", place: "street", duet: true }));
+    } else {
+     lines = cloneLines("E12-03", { time: "下午", place: "street", duet: true });
+     if (curF.named) {
+      lines = lines.map(l => {
+       const t = l.text
+        .replace("小宫女听见这话，折回去又取了件衣裳。", "青葙听见这话，折回去又取了件衣裳。")
+        .replace("原来这小宫女也累了。", "原来青葙也累了。");
+       return t === l.text ? l : { ...l, text: t };
+      });
+     }
     }
     lines = normalizeSpeakers(lines, curF.named, "E12-03");
     // docs/28 §1.1: OUT_ARRIVED strictly on arriving at 別苑, NOT on carriage/departure
@@ -1273,7 +1159,11 @@ function createEngine() {
      s.mem.add("sawDocDinner");
      if (s.round === 2) s.r2SawDocDinner = true; // docs/28 §2.2: only R2 sets K02 Entrance A
     }
-    lines = normalizeSpeakers(adaptDelayedConsult(lines), curF.named, "E13-01");
+    lines = adaptDelayedConsult(lines);
+    if (curF.named) {
+     lines = lines.map(l => (l.text.includes("太医下去以后，小宫女过来问你。") ? { ...l, text: l.text.replace("太医下去以后，小宫女过来问你。", "太医下去以后，青葙过来问你。") } : l));
+    }
+    lines = normalizeSpeakers(lines, curF.named, "E13-01");
     s.mem.add("consult");
     s.f.consult = true;
     // docs/28 §1.1: CONSULT_KNOWN strictly on "先帝的医案如今都封存在内库" (NOT earlier "臣倒是听说")
@@ -1308,8 +1198,6 @@ function createEngine() {
     const entryKey = isEntranceA
      ? "K02::入口 A：此前实际共同经历过问诊后的私下谈话"
      : "K02::入口 B：此前实际经历过“等一刻钟”的日暮闲话";
-    const sawDoctor = s.dayStartMem.has("consult") || d.sawDoctor;
-    const sawCourt = s.dayStartMem.has("court") || d.wentCourt;
     const k02Head = adaptDelayedK02(
      cloneLines(entryKey, { time: timeLabel, place: "chamber", duet: true }),
      isEntranceA,
@@ -1317,8 +1205,8 @@ function createEngine() {
     );
     const k02Merge = cloneLines("K02::两入口的合流短句", { time: timeLabel, place: "chamber", duet: true });
     const k02 = k02Head.concat(k02Merge);
-    const k03 = adaptK03(cloneLines("K03", { time: timeLabel, place: "chamber", duet: true }), sawDoctor, sawCourt);
-    const k04 = adaptK04(cloneLines("K04", { time: timeLabel, place: "chamber", duet: true }), s.priorDoctorAtDusk);
+    const k03 = adaptK03(cloneLines("K03", { time: timeLabel, place: "chamber", duet: true }));
+    const k04 = cloneLines("K04", { time: timeLabel, place: "chamber", duet: true });
     const lines = k02.concat(k03, k04);
 
     // docs/28 §1.1: CONFIRM_MUTUAL_A on "记得。" / CONFIRM_MUTUAL_B on "陛下记得的不止..."
@@ -1682,7 +1570,7 @@ function createEngine() {
      },
      {
       match: easeIdx,
-      apply: (_f, td) => { td.med = "病势有所缓解，尚未确认能否熬过这一夜。"; }
+      apply: (_f, td) => { td.med = "病势有所缓解。"; }
      }
     ]);
     pushScene(scenes, "K15", "下午", "诊治", stampedTreat);
@@ -1842,20 +1730,20 @@ function createEngine() {
   }
 
   // === NOON TRANSITIONS ===
-  if (d.dietChanged && pm !== "meal") {
+  if (d.dietChanged) {
    d.dietEaten = true;
-   let lines = adaptDelayedDiet(cloneLines("E13-02::B", { time: "午间", place: "chamber", duet: true }));
+   let lines = cloneLines("E13-02::B", { time: "午间", place: "chamber", duet: true });
    if (s.round === 2) {
     // docs/30 §3.5: R2 diet lunch appends noon time foreshadowing without extra notebook/toast/FOOD changes
     lines = lines.concat(cloneSlot("R2_NOON_FORESHADOW", { time: "午间", place: "chamber", duet: true }));
    }
    lines = normalizeSpeakers(lines, curF.named, "E13-02B");
-   const eatenIdx = findAnchor(lines, l => l.text.includes("索性将一整碗面都吃完了"), "E13-02B DIET_EATEN");
+   const eatenIdx = findAnchor(lines, l => l.text.includes("倒也将一整碗面吃完了"), "E13-02B DIET_EATEN");
    const stamped = stampScene(lines, curF, curToday, baseHistCount, [
     {
      match: eatenIdx,
      apply: (_f, td) => {
-      td.diet = "午间已核对并实际食用改后的膳食。";
+      td.diet = "午间已核对并食用改后的膳食。";
       return { notice: "已核对并食用改后的膳食。", noticeType: "info" };
      }
     }
@@ -1897,21 +1785,19 @@ function createEngine() {
    ledger.push(["上午", "上午拟赦书照常例送交刑部；午后回报未能赶上午时，未能救人。"]);
   }
 
-  // docs/30 §3.7: Endgame mandatory father-daughter core lunch (or direct noon meal if PM is meal)
-  if (d.fatherInPalace) {
-   if (pm === "meal") {
-    runSocialScene("meal", 1, { noonOverride: true });
-    d.pmConsumedAtNoon = true;
-   } else if (!s.seen.fatherCoreLunchRead) {
-    s.seen.fatherCoreLunchRead = true;
-    const coreRaw = normalizeSpeakers(
-     cloneSlot("FATHER_CORE_LUNCH", { time: "午间", place: "chamber", duet: true }),
-     curF.named, "father_core_lunch"
-    );
-    const stampedCore = stampScene(coreRaw, curF, curToday, baseHistCount);
-    pushScene(scenes, "father_core_lunch", "午间", "午膳", stampedCore);
-    ledger.push(["午间", "与青葙、周怀仁一同用午膳。"]);
+  // docs/32 体验-29 & 32-PRG-09: Endgame mandatory father-daughter core lunch + at most one 29A/29B callback
+  if (d.fatherInPalace && !s.seen.fatherCoreLunchRead) {
+   s.seen.fatherCoreLunchRead = true;
+   let coreRaw = cloneSlot("FATHER_CORE_LUNCH", { time: "午间", place: "chamber", duet: true });
+   if (s.seen.social.has("chess_B") || s.seen.social.has("chess_C") || s.seen.social.has("chess_reveal_today")) {
+    coreRaw = coreRaw.concat(cloneSlot("FATHER_LUNCH_CHESS", { time: "午间", place: "chamber", duet: true }));
+   } else if (s.seen.social.has("walk_B")) {
+    coreRaw = coreRaw.concat(cloneSlot("FATHER_LUNCH_GARDEN", { time: "午间", place: "chamber", duet: true }));
    }
+   coreRaw = normalizeSpeakers(coreRaw, curF.named, "father_core_lunch");
+   const stampedCore = stampScene(coreRaw, curF, curToday, baseHistCount);
+   pushScene(scenes, "father_core_lunch", "午间", "午膳", stampedCore);
+   ledger.push(["午间", "与青葙、周怀仁一同用午膳。"]);
   }
 
   if (d.leaveToday) {
@@ -2000,7 +1886,7 @@ function createEngine() {
   }
 
   // === AFTERNOON (Slot 1) ===
-  if (pm && !d.pmConsumedAtNoon) {
+  if (pm) {
    execAction(pm, 1);
   }
 
@@ -2079,7 +1965,7 @@ function createEngine() {
     let baseK08Notice = announceNext
      ? "曾熬过酉时；次晨可查旧案经手医官，或深入观察病势。"
      : "曾熬过酉时，活至戌时。可再查旧录，或观察延命后的病势。";
-    if (announceSocial) baseK08Notice += "次晨可与青葙一道用饭、下棋。";
+    if (announceSocial) baseK08Notice += "次晨可与青葙一道散步、下棋。";
     const k08Notice = joinNotice(baseK08Notice, duskExtraNotice());
     const stampedK08 = stampScene(k08Raw, curF, curToday, baseHistCount, [
      {
@@ -2097,7 +1983,7 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, "K08", "戌时", "今日的事到了明日", stampedK08);
-    ledger.push(["戌时", "首次熬过酉时；太医提出查旧录及进一步记录病势的方向；戌时驾崩。"]);
+    ledger.push(["戌时", d.dietEaten ? "更换午膳后仍然病发。首次熬过酉时；太医提出查旧录及进一步记录病势的方向；戌时驾崩。" : "首次熬过酉时；太医提出查旧录及进一步记录病势的方向；戌时驾崩。"]);
    } else if (d.deepToday) {
     endTimeLabel = "戌时驾崩";
     const firstDeep = !has("deep");
@@ -2135,7 +2021,7 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, "E15-05B", "戌时", "深入记录病势", stampedDeep);
-    ledger.push(["戌时", "酉后曾有好转，又再度发作；取得详细病程，戌时驾崩。"]);
+    ledger.push(["戌时", d.dietEaten ? "更换午膳后仍然病发。酉后曾有好转，又再度发作；取得详细病程，戌时驾崩。" : "酉后曾有好转，又再度发作；取得详细病程，戌时驾崩。"]);
    } else if (d.askedToday) {
     s.mem.add("ask");
     s.f.observation = true;
@@ -2171,7 +2057,7 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, "E14-00", "日暮", "兑现观察约定", stamped);
-    ledger.push(["酉时", "她如约观察病发经过。酉时驾崩。"]);
+    ledger.push(["酉时", d.dietEaten ? "更换午膳后仍然病发。她如约观察病发经过。酉时驾崩。" : "她如约观察病发经过。酉时驾崩。"]);
    } else if (!hadAnomalyBefore) {
     s.mem.add("anomaly");
     s.f.anomaly = true;
@@ -2203,7 +2089,7 @@ function createEngine() {
      sceneTitle = "日暮"; // docs/28 §4.4: neutral title
     }
     const extra = duskExtraNotice();
-    const anomMsg = (extra ? extra + " " : "") + "宫女在这次病发时的反应，与头一回不同。次晨可询问宫女。";
+    const anomMsg = (extra ? extra + " " : "") + "这次病发时，宫女急忙喊人。次晨可询问宫女。";
     s.seen.announcedCards.add("ask");
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
@@ -2219,14 +2105,13 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, sceneKey, "酉时", sceneTitle, stamped);
-    ledger.push(["酉时", d.wentOut ? "在别苑于酉时病发驾崩；察觉御前宫女反应异于头一回。" : "仍于酉时病发驾崩；察觉御前宫女反应异于头一回。"]);
+    ledger.push(["酉时", d.wentOut && d.dietEaten ? "更换午膳后仍于别苑病发，酉时驾崩；宫女急忙喊人。" : d.wentOut ? "在别苑于酉时病发驾崩；宫女急忙喊人。" : d.dietEaten ? "更换午膳后仍然病发，酉时驾崩；宫女急忙喊人。" : "仍于酉时病发驾崩；宫女急忙喊人。"]);
    } else if (d.fatherInPalace) {
     s.prevEnd = "酉";
     s.pending.prevRescueNoTreat = true;
     s.prevRescueNoTreatHint = true;
     const lines = normalizeSpeakers(
-     cloneLines("E16-05::F", { time: "日暮", place: "chamber", shade: "dusk", duet: true })
-      .concat(cloneLines("G::父亲当日在宫，未诊治的日暮", { time: "酉时", place: "chamber", shade: "night", duet: true })),
+     cloneLines("E16-05::F", { place: "chamber", duet: true }),
      curF.named, "E16-05F"
     );
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
@@ -2265,7 +2150,7 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, "G_reveal", "日暮", "揭晓后的日暮", stamped);
-    ledger.push(["酉时", "酉时病发驾崩。"]);
+    ledger.push(["酉时", d.wentOut && d.dietEaten ? "更换午膳后仍于别苑病发，酉时驾崩。" : d.wentOut ? "在别苑于酉时病发驾崩。" : d.dietEaten ? "更换午膳后仍然病发，酉时驾崩。" : "酉时病发驾崩。"]);
    } else {
     s.prevEnd = "酉";
     let rawDusk;
@@ -2295,7 +2180,7 @@ function createEngine() {
      }
     ]);
     pushScene(scenes, "G_dusk", "日暮", "日暮", stamped);
-    ledger.push(["酉时", d.wentOut ? "在别苑于酉时病发驾崩。" : "酉时病发驾崩。"]);
+    ledger.push(["酉时", d.wentOut && d.dietEaten ? "更换午膳后仍于别苑病发，酉时驾崩。" : d.wentOut ? "在别苑于酉时病发驾崩。" : d.dietEaten ? "更换午膳后仍然病发，酉时驾崩。" : "酉时病发驾崩。"]);
    }
 
    if (!hadAnomalyBefore) { s.mem.add("anomaly"); s.f.anomaly = true; }
@@ -2356,19 +2241,18 @@ function createEngine() {
    facts.push(["死期", text, "DEATH", rev]);
   }
 
-  // 2. FOOD 午膳与查膳
+  // 2. FOOD 午膳与查膳 (docs/35 §3.1)
   {
-   const parts = ["头一回午膳的鱼不大新鲜，入暮后胸腹剧痛。两件事是否相关，尚无从确定。"];
-   if (f.kitchen) parts.push("第一回的食物已无法查验。御膳房备膳，御前轮值宫人试菜；本回食单与经手记录未见异常。");
+   const parts = ["头一回午膳的鱼不大新鲜，入暮后胸腹剧痛。"];
+   if (f.kitchen) parts.push("第一回的食物已无法查验。曾核对原定食单及御膳房当值名册，未见异样；试菜由御前轮值宫人负责。");
    if (f.diet_test) parts.push("曾撤去那道鱼及相关菜肴，改食面点，当日仍然病发。");
-   if (f.kitchen || f.diet_test) parts.push("这些所得不能判定第一回膳食有无问题。");
    const rev = 1 + (f.kitchen ? 1 : 0) + (f.diet_test ? 1 : 0);
    facts.push(["午膳与查膳", parts.join(""), "FOOD", rev]);
   }
 
-  // 3. OUT 行踪
+  // 3. OUT 行踪 (docs/32 体验-03)
   if (f.out_test) {
-   facts.push(["行踪", "曾于午后离宫往别苑，至日暮仍于酉时病发。仅换一处地方并未改变那一回的结果。", "OUT", 1]);
+   facts.push(["行踪", "曾于午后离宫往别苑，酉时仍然病发。", "OUT", 1]);
   }
 
   // 4. COURT 朝务
@@ -2429,9 +2313,9 @@ function createEngine() {
   // 7. GIRL 御前宫女 -> 青葙
   if (f.anomaly || f.mutual || f.observation || f.named) {
    const title = f.named ? "青葙" : "御前宫女";
-   const parts = [f.mutual ? "她也记得此前的八月初八。" : "第二回病发时，她的反应明显异于第一回。"];
+   const parts = [f.mutual ? "她也记得此前的八月初八。" : "头一回你叫她传太医，只听见她应了一声。第二回病发时，她急着朝外头喊人。"];
    if (f.observation) {
-    parts.push("她已记得你病发及失去意识后的情形，重置后仍可向太医复述。");
+    parts.push("她已记得你病发及失去意识后的情形。");
    } else if (f.observeAgreed) {
     parts.push("已托她留意自己失去意识后的情形，她答应了。");
    }
@@ -2475,12 +2359,12 @@ function createEngine() {
    facts.push(["她的请求", text, "REQUEST", rev]);
   }
 
-  // 9. WITNESS 当年亲历者
+  // 9. WITNESS 当年亲历者 (docs/32 体验-05)
   if (f.roster || f.deep) {
    const parts = [];
-   if (f.roster) parts.push("太医院旧录载先帝临终前有一位另奉召的医官，却未留姓名。仅靠旧录无法查明其人。");
+   if (f.roster) parts.push("太医院旧录载先帝临终前有一位另奉召的医官，却未留姓名。");
    if (f.deep) parts.push("再一次熬过酉时，病势曾好转，随后又发作；现有医案缺漏，太医无从比照。");
-   parts.push(f.truth ? "青葙告知父亲曾亲历先帝病发；已有可以求助的人。" : "仍须向当年亲历先帝病发的医官问明。");
+   if (f.truth) parts.push("青葙告知父亲曾亲历先帝病发。");
    const rev = (f.roster ? 1 : 0) + (f.deep ? 1 : 0) + (f.truth ? 2 : 0);
    facts.push(["当年亲历者", parts.join(""), "WITNESS", rev]);
   }
@@ -2594,9 +2478,12 @@ function createEngine() {
     k13Played: s.seen.k13Played,
     pardonEverSucceeded: s.seen.pardonEverSucceeded,
     mealEver: s.seen.mealEver,
+    walkEver: s.seen.walkEver,
     chessEver: s.seen.chessEver,
     fatherCoreLunchRead: s.seen.fatherCoreLunchRead,
     pardonEchoPlayed: s.seen.pardonEchoPlayed,
+    e1600APlayed: s.seen.e1600APlayed,
+    e1600CPlayed: s.seen.e1600CPlayed,
     announcedCards: [...s.seen.announcedCards],
     social: [...s.seen.social]
    },
@@ -2637,9 +2524,12 @@ function createEngine() {
    k13Played: !!ds.k13Played,
    pardonEverSucceeded: !!ds.pardonEverSucceeded,
    mealEver: !!ds.mealEver,
+   walkEver: !!ds.walkEver,
    chessEver: !!ds.chessEver,
    fatherCoreLunchRead: !!ds.fatherCoreLunchRead,
    pardonEchoPlayed: !!ds.pardonEchoPlayed,
+   e1600APlayed: !!ds.e1600APlayed,
+   e1600CPlayed: !!ds.e1600CPlayed,
    announcedCards: new Set(Array.isArray(ds.announcedCards) ? ds.announcedCards : []),
    social: new Set(Array.isArray(ds.social) ? ds.social : [])
   };
@@ -2665,13 +2555,22 @@ function createEngine() {
   s.isFirstEndgamePlan = !!d.isFirstEndgamePlan;
   s.endgamePlanCount = typeof d.endgamePlanCount === "number" ? d.endgamePlanCount : 0;
   const avail = availableSet();
-  s.slots = [0, 1].map(i => {
+  const restoredSlots = [null, null];
+  for (let i = 0; i < 2; i++) {
    const sl = Array.isArray(d.slots) ? d.slots[i] : null;
-   return sl && sl.id && avail.has(sl.id) && ACTIONS[sl.id] ? { id: sl.id, root: i } : null;
-  });
+   const actDef = sl && sl.id ? ACTIONS[sl.id] : null;
+   if (!actDef || !avail.has(sl.id)) continue;
+   if (actDef.window === "AM" && i !== 0) continue;
+   if (actDef.window === "PM" && i !== 1) continue;
+   if (i === 1 && restoredSlots[0] && restoredSlots[0].id === sl.id) continue;
+   restoredSlots[i] = { id: sl.id, root: i };
+  }
+  s.slots = restoredSlots;
   s.showFolded = !!d.showFolded;
   s.prevEnd = typeof d.prevEnd === "string" ? d.prevEnd : "";
-  s.lastPlan = Array.isArray(d.lastPlan) ? [d.lastPlan[0] || null, d.lastPlan[1] || null] : null;
+  s.lastPlan = Array.isArray(d.lastPlan)
+   ? [d.lastPlan[0], d.lastPlan[1]].map(id => (id && ACTIONS[id] ? id : null))
+   : null;
   s.history = Array.isArray(d.history) ? d.history.map(([t, rows]) => [t, Array.isArray(rows) ? rows.map(r => [...r]) : rows]) : [];
   s.pick = null;
   s.err = "";
