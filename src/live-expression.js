@@ -74,7 +74,7 @@ globalThis.EmperorLiveExpr = (() => {
 
    // K11 identity reveal: solemn guarded tension from "我父亲" until she offers to ask him; never smile
    if (key === "K11") {
-    if (text.includes("我可以去问问他") || text.includes("你点了点头")) {
+    if (text.includes("陛下若准许，我想去问问他") || text.includes("你点了点头")) {
      state.girl = "neutral";
     } else if (text.includes("我父亲") || text.includes("周怀仁")) {
      state.girl = "cold";

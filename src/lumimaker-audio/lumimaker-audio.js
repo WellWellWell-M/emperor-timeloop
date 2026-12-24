@@ -53,6 +53,9 @@ function createLumimakerAudio(CONFIG) {
   var lastSe = {};
   var voices = 0;
   var meSrc = null;
+  var activeSe = [];
+  var activeAudio = [];
+  var stopSeq = 0;
   var warned = {};
   var SILENT = silentWav();
 
@@ -308,6 +311,25 @@ function createLumimakerAudio(CONFIG) {
       duck.gain.linearRampToValueAtTime(level, t + Math.max(0.02, sec));
     } else ['bgm', 'bgs'].forEach(function (k) { slots[k].forEach(elVolume); });
   }
+  function stopShorts() {
+    stopSeq++;
+    if (meSrc) {
+      try { meSrc.onended = null; meSrc.stop(0); } catch (e) { /* 已停 */ }
+      meSrc = null;
+      duckTo(1, 0.05);
+    }
+    var seList = activeSe;
+    activeSe = [];
+    for (var i = 0; i < seList.length; i++) {
+      try { seList[i].onended = null; seList[i].stop(0); } catch (e) { /* 已停 */ }
+    }
+    var audList = activeAudio;
+    activeAudio = [];
+    for (var j = 0; j < audList.length; j++) {
+      try { audList[j].onended = null; audList[j].pause(); audList[j].currentTime = 0; } catch (e) { /* 已停 */ }
+    }
+    voices = 0;
+  }
   function playShort(ch, id) {
     var q = CONFIG.cues[id];
     if (!q || q.ch !== ch) {
@@ -316,6 +338,7 @@ function createLumimakerAudio(CONFIG) {
     }
     if (!enabled || !unlocked || hidden || !q.files || !q.files.length) return;
     var now = Date.now();
+    var seq = stopSeq;
     if (ch === 'se') {
       if (now - (lastSe[id] || 0) < (CONFIG.seThrottleMs || 70)) return;
       if (voices >= (CONFIG.seMaxVoices || 6)) return;
@@ -327,13 +350,18 @@ function createLumimakerAudio(CONFIG) {
       // 没有 WebAudio：退回普通播放器
       var a = new W.Audio(url);
       a.volume = Math.max(0, Math.min(1, qv * vol(ch)));
+      activeAudio.push(a);
+      a.onended = function () {
+        var idx = activeAudio.indexOf(a);
+        if (idx >= 0) activeAudio.splice(idx, 1);
+      };
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
       return;
     }
     var late = ch === 'se' ? 400 : 1500;
     loadBuf(url, function (buf) {
-      if (!enabled || hidden || Date.now() - now > late) return;
+      if (!enabled || hidden || seq !== stopSeq || Date.now() - now > late) return;
       var src = ctx.createBufferSource();
       src.buffer = buf;
       var g = ctx.createGain();
@@ -354,7 +382,12 @@ function createLumimakerAudio(CONFIG) {
         };
       } else {
         voices++;
-        src.onended = function () { voices = Math.max(0, voices - 1); };
+        activeSe.push(src);
+        src.onended = function () {
+          voices = Math.max(0, voices - 1);
+          var idx = activeSe.indexOf(src);
+          if (idx >= 0) activeSe.splice(idx, 1);
+        };
       }
       src.start(0);
     });
@@ -429,11 +462,7 @@ function createLumimakerAudio(CONFIG) {
     enabled = on;
     if (!on) {
       stopLoops();
-      if (meSrc) {
-        try { meSrc.onended = null; meSrc.stop(0); } catch (e) { /* 已停 */ }
-        meSrc = null;
-        duckTo(1, 0.1);
-      }
+      stopShorts();
     } else apply();
   }
   function setVolume(ch, v) {
@@ -444,7 +473,11 @@ function createLumimakerAudio(CONFIG) {
   }
   function stopAll() {
     want = { bgm: null, bgs: null };
-    stopLoops();
+    ['bgm', 'bgs'].forEach(function (kind) {
+      slots[kind].forEach(stopSlot);
+      playing[kind] = { slot: null, cue: null };
+    });
+    stopShorts();
   }
   function state() {
     function info(kind) {
@@ -534,6 +567,41 @@ var CONFIG = { enabled: true, volumes: TUNING.volumes, fade: TUNING.fade, duck: 
       ch: "se",
       files: ["assets/se/se-028.mp3"],
       volume: 0.65
+    },
+    "bgm-ease": {
+      ch: "bgm",
+      files: ["assets/bgm/pal-106_leisurely_b.mp3"],
+      volume: 0.62
+    },
+    "bgm-crisis": {
+      ch: "bgm",
+      files: ["assets/bgm/pal-002_tense_a.mp3"],
+      volume: 0.62
+    },
+    "bgm-truth": {
+      ch: "bgm",
+      files: ["assets/bgm/pal-219_grievance_b.mp3"],
+      volume: 0.62
+    },
+    "bgs-garden": {
+      ch: "bgs",
+      files: ["assets/bgs/forest-wind-sound-bird-call.mp3"],
+      volume: 0.45
+    },
+    "bgs-night": {
+      ch: "bgs",
+      files: ["assets/bgs/night-breeze.mp3"],
+      volume: 0.42
+    },
+    "se-watch-zi": {
+      ch: "se",
+      files: ["assets/se/like-drum-or-bell.mp3"],
+      volume: 0.48
+    },
+    "se-carriage": {
+      ch: "se",
+      files: ["assets/se/carriage-like-travel-1.mp3"],
+      volume: 0.55
     }
   },
   scenes: {
@@ -552,6 +620,38 @@ var CONFIG = { enabled: true, volumes: TUNING.volumes, fade: TUNING.fade, duck: 
     end: {
       bgm: "bgm-morrow",
       bgs: "bgs-light"
+    },
+    ease: {
+      bgm: "bgm-ease",
+      bgs: null
+    },
+    garden: {
+      bgm: "bgm-ease",
+      bgs: "bgs-garden"
+    },
+    crisis: {
+      bgm: "bgm-crisis",
+      bgs: null
+    },
+    truth: {
+      bgm: "bgm-truth",
+      bgs: null
+    },
+    "ease-night": {
+      bgm: "bgm-ease",
+      bgs: "bgs-night"
+    },
+    "ink-night": {
+      bgm: "bgm-ink",
+      bgs: "bgs-night"
+    },
+    "night-only": {
+      bgm: null,
+      bgs: "bgs-night"
+    },
+    hush: {
+      bgm: null,
+      bgs: null
     }
   } };
 var A = createLumimakerAudio(CONFIG);

@@ -24,7 +24,15 @@ const cardMeta = k => engine.cardMeta(k);
 
 let mode = "", page = 0, slotFirst = null, book = [], bookToday = [], bookIndex = 0, pageCount = 1;
 let chapters = [], chapter = 0, beat = 0, played = new Set(), toastPlayed = new Set(), audioMood = "";
+const backlog = typeof EmperorBacklog !== "undefined" ? EmperorBacklog.createBacklog() : null;
+let currentBatchId = 0, backlogRoundKey = "", lastFocusBeforeDialog = null;
 const liveExpr = typeof EmperorLiveExpr !== "undefined" ? EmperorLiveExpr : null;
+const stageMotionApi = typeof EmperorStageMotion !== "undefined" ? EmperorStageMotion : null;
+const stageMotion = stageMotionApi ? stageMotionApi.createController(() => ({
+ stage: $("stage"),
+ back: $("envParticles"),
+ front: $("envParticlesFront")
+})) : null;
 const blinkCtrl = liveExpr ? liveExpr.createBlinkController(
  () => ({ emperor: $("actorEmperor"), girl: $("actorGirl") }),
  () => (mode === "prologue" || mode === "read" || mode === "morning") && !isOnFlashbackPlan()
@@ -66,6 +74,24 @@ function updateHeaderLimit(customDate = null, customLabel = null, customBroken =
  if (recBtn) {
   recBtn.hidden = !!vp.hideRecord;
  }
+ syncBacklogBtn();
+}
+
+function canShowBacklog() {
+ return !!(backlog && mode && mode !== "intro" && mode !== "end" && !isOnFlashbackPlan());
+}
+
+function syncBacklogBtn() {
+ const btn = $("backlogBtn");
+ if (btn) btn.hidden = !canShowBacklog();
+}
+
+function isBacklogOpen() {
+ return !!$("backlogDialog")?.open;
+}
+
+function isAnyDialogOpen() {
+ return !!$("notebook")?.open || isBacklogOpen();
 }
 
 function view(newMode) {
@@ -75,15 +101,18 @@ function view(newMode) {
   if (mode === "prologue" || mode === "read" || mode === "morning") blinkCtrl.start();
   else blinkCtrl.stop();
  }
+ if (stageMotion && mode !== "prologue" && mode !== "read" && mode !== "morning") {
+  stageMotion.stop();
+ }
  for (const id of ["intro", "plan", "stage"]) {
   $(id).classList.toggle("hide", id !== (mode === "intro" || mode === "plan" ? mode : "stage"));
  }
  updateHeaderLimit();
  syncNoteHints();
- if (mode === "intro") { syncCoverSaveUI(); audioMood = "dawn"; window.lmaScene?.("intro"); }
- if (mode === "plan") { audioMood = "ink"; window.lmaScene?.("plan"); }
- if (mode === "prologue") { audioMood = "dawn"; window.lmaScene?.("read"); }
- if (mode === "end") { audioMood = "morrow"; window.lmaScene?.("end"); }
+ if (mode === "intro") { syncCoverSaveUI(); audioMood = "intro"; window.lmaScene?.("intro"); }
+ if (mode === "plan") { audioMood = "plan"; window.lmaScene?.("plan"); }
+ if (mode === "prologue") { audioMood = "intro"; window.lmaScene?.("intro"); }
+ if (mode === "end") { audioMood = "end"; window.lmaScene?.("end"); }
 }
 
 function focus(k, v) {
@@ -126,14 +155,21 @@ function saveProgress() {
  if (engine.state.done) { clearProgress(); return; }
  const engSave = engine.exportSave?.();
  if (!engSave) return;
+ const payload = {
+  v: 1,
+  ts: Date.now(),
+  engine: engSave,
+  seenFactMaxRev: [...seenFactMaxRev.entries()],
+  backlog: backlog ? backlog.exportCommitted() : null
+ };
  try {
-  store.setItem(SAVE_KEY, JSON.stringify({
-   v: 1,
-   ts: Date.now(),
-   engine: engSave,
-   seenFactMaxRev: [...seenFactMaxRev.entries()]
-  }));
- } catch {}
+  store.setItem(SAVE_KEY, JSON.stringify(payload));
+ } catch {
+  try {
+   delete payload.backlog;
+   store.setItem(SAVE_KEY, JSON.stringify(payload));
+  } catch {}
+ }
 }
 
 function syncCoverSaveUI() {
@@ -249,11 +285,89 @@ function chooseSection(key) {
 }
 
 function openBook() {
+ if (isBacklogOpen()) closeBacklog(true);
+ lastFocusBeforeDialog = document.activeElement;
  $("bookTabs").hidden = false;
  $("bookTitle").textContent = "御前记事簿";
  chooseSection("facts");
- $("notebook").showModal?.();
+ const dlg = $("notebook");
+ if (dlg) {
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.open = true;
+ }
  sound("se-page");
+}
+
+function closeBook(skipRestore = false) {
+ const dlg = $("notebook");
+ if (dlg) {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.open = false;
+ }
+ if (!skipRestore && lastFocusBeforeDialog && typeof lastFocusBeforeDialog.focus === "function") {
+  try { lastFocusBeforeDialog.focus({ preventScroll: true }); } catch {}
+  lastFocusBeforeDialog = null;
+ }
+}
+
+function renderBacklog(scrollToBottom = false) {
+ const roundsEl = $("backlogRounds");
+ const listEl = $("backlogList");
+ if (!backlog || !roundsEl || !listEl) return;
+ const rounds = backlog.getRounds();
+ if (!rounds.length) {
+  roundsEl.innerHTML = "";
+  listEl.innerHTML = '<p class="backlog-empty">尚未读到对话内容。</p>';
+  return;
+ }
+ if (!backlogRoundKey || !rounds.some(r => r.key === backlogRoundKey)) {
+  backlogRoundKey = backlog.getDefaultRoundKey();
+ }
+ roundsEl.innerHTML = rounds.map(r =>
+  '<button type="button" class="backlog-round-btn" role="tab" data-do="backlog-round" data-id="' + esc(r.key) + '" aria-selected="' + String(r.key === backlogRoundKey) + '">' + esc(r.label) + '</button>'
+ ).join("");
+ const entries = backlog.getEntries(backlogRoundKey);
+ let lastGroup = "";
+ listEl.innerHTML = entries.map(e => {
+  const group = [e.moment, e.title].filter(Boolean).join(" · ");
+  let sep = "";
+  if (group && group !== lastGroup) {
+   lastGroup = group;
+   sep = '<div class="backlog-scene-sep"><span>' + esc(group) + '</span></div>';
+  }
+  if (e.isNarration || !e.speaker) {
+   return sep + '<p class="backlog-item is-narration"><span class="backlog-text">' + esc(e.text) + '</span></p>';
+  }
+  return sep + '<p class="backlog-item is-dialogue"><span class="backlog-speaker">' + esc(e.speaker) + '</span><span class="backlog-text">' + esc(e.text) + '</span></p>';
+ }).join("");
+ if (scrollToBottom) listEl.scrollTop = listEl.scrollHeight || 0;
+ else listEl.scrollTop = 0;
+}
+
+function openBacklog() {
+ if (!canShowBacklog()) return;
+ if ($("notebook")?.open) closeBook(true);
+ lastFocusBeforeDialog = document.activeElement;
+ backlogRoundKey = backlog.getDefaultRoundKey();
+ renderBacklog(true);
+ const dlg = $("backlogDialog");
+ if (dlg) {
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.open = true;
+ }
+ sound("se-page");
+}
+
+function closeBacklog(skipRestore = false) {
+ const dlg = $("backlogDialog");
+ if (dlg) {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.open = false;
+ }
+ if (!skipRestore && lastFocusBeforeDialog && typeof lastFocusBeforeDialog.focus === "function") {
+  try { lastFocusBeforeDialog.focus({ preventScroll: true }); } catch {}
+  lastFocusBeforeDialog = null;
+ }
 }
 
 function openPlan() {
@@ -338,34 +452,52 @@ function startScene(phase, entries) {
  chapter = beat = 0;
  played.clear();
  toastPlayed.clear();
+ currentBatchId = backlog ? backlog.beginBatch() : 0;
  view(phase);
  paint();
  $("advance").focus({ preventScroll: true });
 }
 
 function syncStageAudio(c, line) {
- if (mode !== "read" && mode !== "morning") return;
+ if (mode !== "read" && mode !== "morning" && mode !== "prologue") return;
  const snap = line && line.snap;
  const f = snap && snap.f;
  const today = snap && snap.today;
- let nextMood = "ink";
+ let nextMood = "plan";
  if (isFlashbackChapter(c)) {
   nextMood = "silent";
- } else if (c.key === "K17" && f && f.won) {
-  nextMood = "morrow";
+ } else if (line && line.audioMood) {
+  nextMood = line.audioMood;
+ } else if (mode === "prologue" || c.key === "K00") {
+  if (line && line.cue === "fall") nextMood = "hush";
+  else if (line && line.shade === "dusk") nextMood = "crisis";
+  else nextMood = "intro";
+ } else if (line && line.cue === "fall") {
+  nextMood = "hush";
+ } else if (c.key === "K17") {
+  nextMood = (f && f.won) ? "end" : "hush";
  } else if (
-  c.key === "K05" ||
-  c.key === "pardon_return" ||
-  ((c.key.startsWith("meal_") || c.key.startsWith("walk_") || c.key.startsWith("chess_")) && !(today && today.father && today.father.includes("未获救")))
+  c.key === "K12" || c.key === "E16-00A" || c.key === "E16-00C" || c.key === "E16-01F" ||
+  c.key === "walk_C_pardon_fail" || c.key === "walk_D_missed" ||
+  c.key === "chess_C_pardon_fail" || c.key === "chess_D_missed" ||
+  (c.key.startsWith("E15-03") && line && /已过午时|来不及|没能赶上|已经来不及/.test(line.text || ""))
  ) {
-  nextMood = "dawn";
+  nextMood = "truth";
+ } else if ((line && line.shade === "dusk") || c.key === "E14-05A") {
+  nextMood = "crisis";
+ } else if (c.key === "K05" || c.key === "K10" || c.key === "pardon_return") {
+  nextMood = "ease";
+ } else if (c.key.startsWith("walk_") && !(today && today.father && today.father.includes("未获救"))) {
+  nextMood = (line && line.place === "garden") ? "garden" : "ease";
+ } else if ((c.key.startsWith("chess_") || c.key.startsWith("meal_")) && !(today && today.father && today.father.includes("未获救"))) {
+  nextMood = "ease";
+ } else if (c.key === "daily") {
+  nextMood = audioMood && audioMood !== "silent" ? audioMood : "plan";
  }
  if (nextMood === audioMood) return;
  audioMood = nextMood;
  if (nextMood === "silent") window.lmaStopAll?.();
- else if (nextMood === "morrow") window.lmaScene?.("end");
- else if (nextMood === "dawn") window.lmaScene?.("intro");
- else window.lmaScene?.("plan");
+ else window.lmaScene?.(nextMood);
 }
 
 function isOnFlashbackPlan() {
@@ -389,6 +521,7 @@ function paint() {
  if (fbPlanEl) fbPlanEl.hidden = !isFbPlan;
  if (isFbPlan) {
   $("stage").className = "flashback-plan-mode";
+  if (stageMotion) stageMotion.stop();
   $("gainToast").hidden = true;
   $("gainToast").innerHTML = "";
   syncNoteHints();
@@ -403,20 +536,31 @@ function paint() {
   : (line.focus || (line.speaker === "赵衡" ? "emperor" : (line.speaker === "青葙" || line.speaker === "宫女") ? "girl" : "none"));
  const portrait = focusRole === "none" ? "" : (line.duet ? "duet " : "") + "focus-" + focusRole;
 
- $("stage").className = line.cue === "fall" ? "blackout"
+ const isDailyCard = c.key === "daily" || line.shade === "daily";
+ const expr = liveExpr ? liveExpr.resolveAt(c, beat) : { emperor: "neutral", girl: "neutral" };
+ const prevLine = beat > 0 ? lines[beat - 1] : null;
+ const motion = stageMotionApi
+  ? stageMotionApi.resolveMotion({ chapter: c, line, prevLine, beat, expr, isFlashback: isFlashbackScene, isDailyCard })
+  : { preset: "none", nightBreak: false, morrowOpen: false, cam: "", posFx: "", empFx: "", girlFx: "" };
+
+ const baseStageCls = line.cue === "fall" ? "blackout"
   : line.cue === "round" ? "dawn-card"
   : line.cue === "wake" ? "waking"
-  : (c.key === "daily" || line.shade === "daily") ? "daily"
+  : isDailyCard ? "daily"
   : line.shade || "";
 
+ $("stage").className = [baseStageCls, motion.cam, motion.morrowOpen ? "fx-morrow-open" : ""].filter(Boolean).join(" ");
+
  $("backdrop").className = place;
- $("portrait").className = portrait;
+ $("portrait").className = [portrait, motion.posFx].filter(Boolean).join(" ");
+ const empEl = $("actorEmperor"), girlEl = $("actorGirl");
  if (liveExpr) {
-  const expr = liveExpr.resolveAt(c, beat);
-  const empEl = $("actorEmperor"), girlEl = $("actorGirl");
   if (empEl) empEl.setAttribute("data-expr", expr.emperor);
   if (girlEl) girlEl.setAttribute("data-expr", expr.girl);
  }
+ if (empEl) empEl.className = "actor emperor" + (motion.empFx ? " " + motion.empFx : "");
+ if (girlEl) girlEl.className = "actor girl" + (motion.girlFx ? " " + motion.girlFx : "");
+ if (stageMotion) stageMotion.sync(motion.preset, motion.nightBreak);
  const momentText = line.time || c.t || "";
  const titleText = (line.snap && line.snap.sceneTitle) || c.title || "";
  const showMoment = momentText && momentText !== titleText ? momentText : "";
@@ -426,7 +570,6 @@ function paint() {
 
  const rawSpeaker = line.speaker || "";
  const isNarration = rawSpeaker === "旁白" || rawSpeaker === "";
- const isDailyCard = c.key === "daily" || line.shade === "daily";
  const isDialogue = !isNarration && !isDailyCard;
  // docs/30 §3.9: Inside K18 (Qingxiang POV), Zhao Heng must display as "赵衡", not "你"
  const displaySpeaker = isNarration ? "" : (rawSpeaker === "赵衡" && !isFlashbackScene) ? "你" : rawSpeaker;
@@ -436,10 +579,47 @@ function paint() {
  $("lines").classList.toggle("narration", isNarration);
  $("lines").classList.toggle("review", false);
 
+ const displayedText = isDialogue ? line.text.replace(/^[“”]+|[“”]+$/g, "") : line.text;
+ const storyEl = $("story");
  if (isDailyCard && Array.isArray(line.ledger)) {
-  $("story").innerHTML = renderLedgerRows(line.ledger);
+  storyEl.innerHTML = renderLedgerRows(line.ledger);
  } else {
-  $("story").textContent = isDialogue ? line.text.replace(/^[“”]+|[“”]+$/g, "") : line.text;
+  storyEl.textContent = displayedText;
+ }
+ if (storyEl && storyEl.classList && storyEl.classList.toggle) {
+  storyEl.classList.toggle("line-in", false);
+  void storyEl.offsetWidth;
+  storyEl.classList.toggle("line-in", true);
+ }
+ if (backlog && !isDailyCard && c.key !== "flashback_intro" && displayedText && displayedText.trim()) {
+  let rKey, rLabel;
+  if (mode === "prologue") {
+   rKey = "prologue";
+   rLabel = "第一回";
+  } else if (isFlashbackScene) {
+   const hl = (line.snap && line.snap.headerLimit) || "第一回 · 回溯";
+   rKey = hl.includes("第二回") ? "FB2" : "FB1";
+   rLabel = hl;
+  } else {
+   const r = state().round || 2;
+   rKey = "R" + r;
+   const cnD = ["零","一","二","三","四","五","六","七","八","九"];
+   const cnR = r <= 9 ? cnD[r] : r === 10 ? "十" : r < 20 ? "十" + cnD[r % 10] : cnD[Math.floor(r / 10)] + "十" + (r % 10 ? cnD[r % 10] : "");
+   rLabel = "第" + cnR + "回";
+  }
+  backlog.record({
+   batchId: currentBatchId,
+   chapterIdx: chapter,
+   lineIdx: beat,
+   roundKey: rKey,
+   roundLabel: rLabel,
+   isFlashback: isFlashbackScene,
+   speaker: displaySpeaker,
+   text: displayedText,
+   isNarration,
+   title: titleText,
+   moment: showMoment || momentText
+  });
  }
 
  // docs/27 §1.2: style by explicit notice.type ("warn" vs "info"), never regex on 缺/失
@@ -477,6 +657,10 @@ function paint() {
    if (line.cue === "wake") sound("se-dawn");
   }
  }
+ if (line.audioSe && !played.has(chapter + ":" + beat + ":se:" + line.audioSe)) {
+  played.add(chapter + ":" + beat + ":se:" + line.audioSe);
+  if (!isInFlashbackAudioMute()) sound(line.audioSe);
+ }
 }
 
 function move(action) {
@@ -497,11 +681,13 @@ function move(action) {
   sound("se-page");
  } else {
   if (mode === "prologue") {
+   backlog?.commitCheckpoint();
    engine.act("start");
    openPlan();
    return;
   }
   if (mode === "morning") {
+   backlog?.commitCheckpoint();
    engine.finishMorning();
    sound("se-page");
    openPlan();
@@ -513,6 +699,7 @@ function move(action) {
     restart(true);
     return;
    }
+   backlog?.commitCheckpoint();
    engine.act("next");
    sound("se-dawn");
    if (state().phase === "morning") {
@@ -532,7 +719,11 @@ function move(action) {
 
 function restart(skipConfirm = false) {
  if (!skipConfirm && mode !== "intro" && !confirm("重新开始，清除已记下的事情？")) return;
+ if ($("notebook")?.open) closeBook(true);
+ if (isBacklogOpen()) closeBacklog(true);
  clearProgress();
+ backlog?.clear();
+ backlogRoundKey = "";
  engine = EmperorV03Engine.createEngine();
  seenFactMaxRev = new Map();
  unreadSnapshot = new Set();
@@ -560,7 +751,14 @@ function act(k, v) {
     return;
    }
    engine = nextEngine;
+   backlog?.clear();
+   backlogRoundKey = "";
+   if (saved.backlog) backlog?.importCommitted(saved.backlog);
    seenFactMaxRev = new Map(Array.isArray(saved.seenFactMaxRev) ? saved.seenFactMaxRev : []);
+   const isLegacyNoUrgentField = !saved.engine?.data?.f || typeof saved.engine.data.f.urgent_dispatch_known === "undefined";
+   if (isLegacyNoUrgentField && (seenFactMaxRev.get("COURT") || 0) >= 2) {
+    seenFactMaxRev.set("COURT", 3);
+   }
    unreadSnapshot = new Set();
    bookToday = [];
    chapters = [];
@@ -577,17 +775,21 @@ function act(k, v) {
   case "prologue": {
    if (readSavedState() && !confirm("重新开启轮回，清除当前进度？")) return;
    clearProgress();
+   backlog?.clear();
+   backlogRoundKey = "";
    engine = EmperorV03Engine.createEngine();
    seenFactMaxRev = new Map();
    unreadSnapshot = new Set();
    bookToday = [];
    const k00 = (EmperorV03Script["K00"] || []).map(l => ({ ...l }));
-   startScene("prologue", [{ key: "K00", t: "第一回", title: "序幕", lines: k00 }]);
+   startScene("prologue", [{ key: "K00", t: "第一回", title: "八月初八", lines: k00 }]);
    sound("se-page");
    return;
   }
   case "legacy":
    clearProgress();
+   backlog?.clear();
+   backlogRoundKey = "";
    engine = EmperorV03Engine.createEngine();
    seenFactMaxRev = new Map();
    unreadSnapshot = new Set();
@@ -611,7 +813,21 @@ function act(k, v) {
    openBook();
    return;
   case "section": chooseSection(v); sound("se-page"); return;
-  case "close": $("notebook").close?.(); return;
+  case "close": closeBook(); return;
+  case "backlog":
+   if (isBacklogOpen()) closeBacklog();
+   else openBacklog();
+   return;
+  case "backlog-round":
+   if (v && backlog) {
+    backlogRoundKey = v;
+    renderBacklog(false);
+    sound("se-page");
+   }
+   return;
+  case "backlog-close":
+   closeBacklog();
+   return;
   case "book": bookIndex = (bookIndex + Number(v) + book.length) % book.length; showBook(); sound("se-page"); return;
   case "forward":
   case "prev":
@@ -716,12 +932,41 @@ document.addEventListener("fullscreenchange", () => {
 });
 document.addEventListener("click", e => {
  const a = e.target.closest("[data-do]");
- if (a && !a.disabled) act(a.dataset.do, a.dataset.id);
- else if (!a && e.target.closest("#stage")) move("forward");
+ if (a && !a.disabled) {
+  if (a.dataset.do === "choose" && e.detail >= 2 && mode === "plan") {
+   const id = a.dataset.id;
+   const s = state();
+   const targetSlot = (!s.slots[0] && valid(id, 0)) ? 0 : (!s.slots[1] && valid(id, 1)) ? 1 : -1;
+   if (targetSlot >= 0) { placeAt(targetSlot, id); return; }
+  }
+  act(a.dataset.do, a.dataset.id);
+ } else if (!a && !isAnyDialogOpen() && !isOnFlashbackPlan() && e.target.closest("#stage")) {
+  move("forward");
+ }
 });
 document.addEventListener("keydown", e => {
  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+ if (e.key === "Escape") {
+  if (isBacklogOpen()) { e.preventDefault(); closeBacklog(); return; }
+  if ($("notebook")?.open) { e.preventDefault(); closeBook(); return; }
+  return;
+ }
  if (isOnFlashbackPlan()) {
+  if (e.key === " " || e.code === "Space" || e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "l" || e.key === "L") {
+   e.preventDefault();
+  }
+  return;
+ }
+ if ((e.key === "l" || e.key === "L") && canShowBacklog()) {
+  const tag = document.activeElement?.tagName;
+  if (tag !== "INPUT" && tag !== "TEXTAREA" && !document.activeElement?.isContentEditable) {
+   e.preventDefault();
+   if (isBacklogOpen()) closeBacklog();
+   else openBacklog();
+  }
+  return;
+ }
+ if (isBacklogOpen()) {
   if (e.key === " " || e.code === "Space" || e.key === "ArrowRight" || e.key === "ArrowLeft") {
    e.preventDefault();
   }
@@ -741,6 +986,12 @@ document.addEventListener("keydown", e => {
  else if (mode !== "intro") move(dir === "1" ? "forward" : "prev");
  e.preventDefault();
 });
+$("notebook")?.addEventListener?.("click", e => {
+ if (e.target === $("notebook")) closeBook();
+});
+$("backlogDialog")?.addEventListener?.("click", e => {
+ if (e.target === $("backlogDialog")) closeBacklog();
+});
 document.addEventListener("dragstart", e => {
  const a = e.target.closest('[data-do="choose"]');
  if (a && !a.disabled) e.dataTransfer.setData("text/plain", a.dataset.id);
@@ -758,6 +1009,8 @@ function preloadWebStageImages() {
  if (typeof Image === "undefined" || !document.querySelector?.('link[rel="stylesheet"]')) return;
  const urls = [
   "assets/stage/chamber.webp",
+  "assets/stage/chamber_dusk.webp",
+  "assets/stage/chamber_night.webp",
   "assets/stage/study.webp",
   "assets/stage/room.webp",
   "assets/stage/garden.webp",

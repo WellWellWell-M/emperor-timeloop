@@ -86,6 +86,13 @@ function normalizeSpeakers(lines, named, sceneKey) {
  return lines.map(l => (l.speaker === "宫女" ? { ...l, speaker: "青葙" } : l));
 }
 
+function tagK11Audio(lines) {
+ const nameIdx = findAnchor(lines, l => (l.speaker === "青葙" || l.speaker === "宫女") && l.text.includes("周怀仁"), "K11 audio name");
+ lines[nameIdx].audioMood = "hush";
+ for (let i = nameIdx + 1; i < lines.length; i++) lines[i].audioMood = "truth";
+ return lines;
+}
+
 function socialStage(mem) {
  if (mem.has("truth")) return "D";
  if (mem.has("leave")) return "C";
@@ -105,6 +112,7 @@ function makeDefaultF() {
   observation: false,
   named: false,
   court: false,
+  urgent_dispatch_known: false,
   diet_test: false,
   kitchen: false,
   out_test: false,
@@ -118,6 +126,7 @@ function makeDefaultF() {
   pardon_ever: false,
   pardon_returned_ever: false,
   roster: false,
+  roster_arrival_known: false,
   deep: false,
   truth: false,
   rescue_ever: false,
@@ -224,6 +233,10 @@ function createEngine() {
 
  function has(k) { return s.mem.has(k); }
 
+ function knowsUrgentDispatch(f = s.f) {
+  return Boolean(f && f.urgent_dispatch_known);
+ }
+
  function valid(id, slotIdx) {
   const a = ACTIONS[id];
   if (!a || (slotIdx !== 0 && slotIdx !== 1)) return false;
@@ -257,13 +270,13 @@ function createEngine() {
    return vers;
   }
   if (st === "B" && am === "leave") {
-   return [`${pfx}_C`];
+   return [`${pfx}_B`, `${pfx}_C`];
   }
   if (st === "C") {
    if (am === "pardon") {
-    return has("court") ? [`${pfx}_C_pardon`] : [`${pfx}_C_pardon_fail`];
+    return knowsUrgentDispatch() ? [`${pfx}_C_pardon`] : [`${pfx}_C_pardon_fail`];
    }
-   return [`${pfx}_C`];
+   return [`${pfx}_B`, `${pfx}_C`];
   }
   return [`${pfx}_${st}`];
  }
@@ -337,8 +350,8 @@ function createEngine() {
    if (!avail.has(id)) continue;
    let isFolded = false;
    if (has("trial") && INITIAL_IDS.includes(id)) {
-    // docs/30 §3.2: court stays in main pool after K10 if not yet completed
-    if (!(id === "court" && s.seen.pardonAsked && !has("court"))) {
+    // docs/38 38-PRG-04: court stays in main pool after K10 only while neither court nor urgent dispatch is known
+    if (!(id === "court" && s.seen.pardonAsked && !has("court") && !knowsUrgentDispatch())) {
      isFolded = true;
     }
    } else if (id === "pardon" && has("pardon")) {
@@ -361,11 +374,13 @@ function createEngine() {
   const a = ACTIONS[id];
   if (!a) return "";
   if (id === "court" && s.seen.pardonAsked && !has("court")) {
-   return "照常上朝，并问明急旨如何尽早送达。";
+   return knowsUrgentDispatch()
+    ? "处置朝中待议的赈银之事。"
+    : "照常上朝，并问明急旨如何尽早送达。";
   }
   if (id === "pardon") {
-   if (!has("court")) return "常例送件恐误午时，须先上朝问明急旨送法。";
    if (has("pardon") && a.repeatDesc) return a.repeatDesc;
+   return a.desc;
   }
   return a.desc;
  }
@@ -373,7 +388,7 @@ function createEngine() {
  function cardMeta(id) {
   const a = ACTIONS[id];
   const winTag = id === "pardon"
-   ? (has("court") ? "上午有效" : "上午·须知急旨")
+   ? "上午办理"
    : a.window === "AM" ? "上午" : a.window === "PM" ? "下午" : "均可";
   const isSocial = SOCIAL_IDS.includes(id);
   let isNew = false;
@@ -400,8 +415,8 @@ function createEngine() {
   const w = [];
   const am = s.slots[0]?.id || null;
   const pm = s.slots[1]?.id || null;
-  if (am === "pardon" && !has("court")) {
-   w.push("照常例送达，可能赶不上午时；可先上朝问明急旨送法。");
+  if (am === "pardon" && !knowsUrgentDispatch()) {
+   w.push("照常例送件，恐怕赶不上午时。");
   }
   if (pm === "pardon") {
    w.push("午时为期限，下午送达将来不及。");
@@ -427,16 +442,10 @@ function createEngine() {
    if (s.seen.leaveAsked && !has("leave")) {
     parts.push("青葙想请上午半日假，午时回来。");
    } else if (s.seen.pardonAsked && !has("pardon")) {
-    if (s.prevPardonFailReason === "am_normal_late") {
-     parts.push("上回照常例送达，未能赶上午时。可先上朝问明急旨送法，再于上午办理。");
-    } else if (s.prevPardonFailReason === "pm_late" && !has("court")) {
-     parts.push("上回的赦书送迟了；若再办，可先上朝问明急旨送法，再于上午办理。");
-    } else if (s.prevPardonFailReason === "pm_late") {
-     parts.push("上回的赦书没赶上午时；若再办，须一早送出。");
-    } else if (!has("court")) {
-     parts.push("她求的赦免须在午时前办妥。常例送达恐已来不及，可先上朝问明急旨送法。");
+    if (!knowsUrgentDispatch()) {
+     parts.push("她求的赦免须在午时前办妥。常例送达恐已来不及。");
     } else {
-     parts.push("青葙所求的赦免须在午时前办妥。");
+     parts.push("赦书须在午时前办妥。");
     }
    } else if (has("pardon")) {
     parts.push("先前已经办成过她所求的赦免。若要今日仍放人，仍须午前办理。");
@@ -642,14 +651,14 @@ function createEngine() {
 
 
 
- function trimRosterAfterTruth(lines) {
-  const keepEndIdx = findAnchor(lines, l => l.text.includes("果然再没有相应的姓名"), "E15-02 trim keepEnd");
-  const medNoteIdx = findAnchor(lines, l => l.text.includes("那份医案里有好些地方也没能留下完整的记载"), "E15-02 trim medNote");
-  const eraseIdx = findAnchor(lines, l => l.text.includes("那些被涂去的记载"), "E15-02 trim erase");
-  const out = lines.slice(0, keepEndIdx + 1);
-  out.push(lines[medNoteIdx]);
-  out.push(lines[eraseIdx]);
-  return out;
+ function trimRosterAfterTruth(lines, timeLabel) {
+  const tailIdx = findAnchor(lines, l => l.text.includes("那几行叫人涂去的字，你如今是看不见了"), "E15-02 trim tail");
+  if (tailIdx !== lines.length - 1) {
+   throw new Error(`[v0.5B anchor mismatch] E15-02 trim tail expected last line, got ${tailIdx}/${lines.length - 1}`);
+  }
+  const rep = cloneSlot("ROSTER_AFTER_TRUTH", { time: timeLabel, place: "study", duet: false });
+  if (!rep.length) throw new Error("[v0.5B slot missing] ROSTER_AFTER_TRUTH");
+  return lines.slice(0, tailIdx).concat(rep);
  }
 
  function buildMorningScenes() {
@@ -723,9 +732,9 @@ function createEngine() {
    s.f.pardon_requested = true;
    let raw = normalizeSpeakers(cloneLines("K10", { time: "清晨", shade: "" }), curF.named, "K10");
    const goodIdx = findAnchor(raw, l => l.speaker === "赵衡" && l.text.includes("好。"), "K10 GOOD_REPLY");
-   if (!has("court")) {
+   if (!knowsUrgentDispatch(curF)) {
     const noCourtLines = cloneSlot("K10_NO_COURT", { time: "清晨", place: "chamber", shade: "", duet: true });
-    raw = raw.slice(0, goodIdx).concat(noCourtLines, raw.slice(goodIdx + 1));
+    raw = raw.slice(0, goodIdx + 1).concat(noCourtLines, raw.slice(goodIdx + 1));
    } else {
     const hasCourtLines = cloneSlot("K10_HAS_COURT", { time: "清晨", place: "chamber", shade: "", duet: true });
     raw = raw.slice(0, goodIdx + 1).concat(hasCourtLines, raw.slice(goodIdx + 1));
@@ -753,10 +762,10 @@ function createEngine() {
 
   if (s.pending.dawnReveal) {
    s.pending.dawnReveal = false;
-   const raw = normalizeSpeakers(
+   const raw = tagK11Audio(normalizeSpeakers(
     cloneLines("E15-04::C", { time: "清晨", shade: "" }).concat(cloneLines("K11", { time: "清晨", shade: "" })),
     curF.named, "K11"
-   );
+   ));
    s.mem.add("truth");
    s.f.truth = true;
    // docs/28 §4.1: carry dawn reveal ledger entry into current round's ledger
@@ -934,7 +943,10 @@ function createEngine() {
        lines = cloneLines("E17-03::散步·通用", { time: timeLabel, duet: true });
       }
      } else {
-      if (!s.seen.social.has("walk_C")) {
+      if (!s.seen.social.has("walk_B")) {
+       lines = cloneLines("E17-01::walk_B", { time: timeLabel, duet: true });
+       s.seen.social.add("walk_B");
+      } else if (!s.seen.social.has("walk_C")) {
        lines = cloneLines("E17-01::walk_C", { time: timeLabel, duet: true });
        s.seen.social.add("walk_C");
       } else {
@@ -1011,7 +1023,13 @@ function createEngine() {
        lines = cloneLines("E17-03::下棋·通用", { time: timeLabel, place, duet: true });
       }
      } else {
-      if (!s.seen.social.has("chess_C")) {
+      if (!s.seen.social.has("chess_B")) {
+       lines = cloneLines("E17-02::A", { time: timeLabel, place, duet: true });
+       if (!wasFirstChess) {
+        lines = [{ ...lines[0], text: "难得有些工夫，你叫人拿了棋盘来。" }, ...lines.slice(2)];
+       }
+       s.seen.social.add("chess_B");
+      } else if (!s.seen.social.has("chess_C")) {
        lines = cloneLines("E17-02::C", { time: timeLabel, place, duet: true });
        if (wasFirstChess) lines = chessInv().concat(lines);
        s.seen.social.add("chess_C");
@@ -1041,7 +1059,17 @@ function createEngine() {
    const timeLabel = TIMES[slotIdx];
    if (id === "court") {
     d.wentCourt = true;
-    const base = cloneLines("E12-01", { time: "上午", place: "study", duet: false });
+    let base = cloneLines("E12-01", { time: "上午", place: "study", duet: false });
+    if (s.seen.pardonAsked) {
+     const moodStart = findAnchor(base, l => l.text.includes("你心里竟痛快极了。"), "E12-01 mood start");
+     const moodNext = findAnchor(base, l => l.text.includes("从前无论在哪里同人吵架"), "E12-01 mood next", moodStart + 1);
+     if (moodNext !== moodStart + 1) {
+      throw new Error(`[v0.5B anchor mismatch] E12-01 mood lines not adjacent: ${moodStart}/${moodNext}`);
+     }
+     const moodRep = cloneSlot("COURT_LATE_MOOD", { time: "上午", place: "study", duet: false });
+     if (!moodRep.length) throw new Error("[v0.5B slot missing] COURT_LATE_MOOD");
+     base = base.slice(0, moodStart).concat(moodRep, base.slice(moodNext + 1));
+    }
     const splitIdx = findAnchor(base, l => l.text.startsWith("散朝后，"), "E12-01 split");
     const xingbu = cloneSlot("COURT_XINGBU", { time: "上午", place: "study", duet: false });
     let insert = xingbu;
@@ -1052,15 +1080,28 @@ function createEngine() {
     if (s.seen.pardonAsked) {
      merged = merged.concat(cloneSlot("COURT_LATE_NOTE", { time: "上午", place: "study", duet: false }));
     }
+    const alreadyKnewUrgent = knowsUrgentDispatch(curF);
     s.mem.add("court");
     s.f.court = true;
-    const courtCommitIdx = findAnchor(merged, l => l.text.includes("有的事情只要换个人来领，便能早办上许多"), "E12-01 COURT_KNOWN");
+    s.f.urgent_dispatch_known = true;
+    const urgentCommitIdx = findAnchor(merged, l => l.text.includes("若有急旨，陛下可叫该衙门的值事官当面领旨"), "E12-01 URGENT_KNOWN");
+    const courtCommitIdx = findAnchor(merged, l => l.text.includes("原本须等到午后的事，眼下便有了回音"), "E12-01 COURT_KNOWN");
     const stamped = stampScene(merged, curF, curToday, baseHistCount, [
+     {
+      match: urgentCommitIdx,
+      apply: (f) => {
+       f.urgent_dispatch_known = true;
+      }
+     },
      {
       match: courtCommitIdx,
       apply: (f) => {
        f.court = true;
-       return { notice: "已议定赈银，并掌握急旨直递的办法。", noticeType: "info" };
+       f.urgent_dispatch_known = true;
+       return {
+        notice: alreadyKnewUrgent ? "已议定赈银。" : "已议定赈银，并掌握急旨直递的办法。",
+        noticeType: "info"
+       };
       }
      }
     ]);
@@ -1072,7 +1113,7 @@ function createEngine() {
      );
      pushScene(scenes, "E12-01_tail", "上午", "回到御前", tail);
     }
-    ledger.push(["上午", "议定河道赈银两千两，问明急旨直递流程。"]);
+    ledger.push(["上午", alreadyKnewUrgent ? "议定河道赈银两千两。" : "议定河道赈银两千两，问明急旨直递流程。"]);
     return;
    }
 
@@ -1115,23 +1156,39 @@ function createEngine() {
 
    if (id === "out") {
     d.wentOut = true;
+    const makeOutStreet = () => {
+     let st = cloneSlot("OUT_STREET", { time: "下午", place: "street", duet: true });
+     if (curF.named) {
+      st = st.map(l => {
+       const t = l.text.replace("你见小宫女还掀着帘子", "你见青葙还掀着帘子");
+       return t === l.text ? l : { ...l, text: t };
+      });
+     }
+     return st;
+    };
     let lines;
+    let shouldInsertStreet = false;
     if (has("trial")) {
-     const headKey = (d.truthRevealedToday || has("truth"))
+     const isRevealedOut = Boolean(d.truthRevealedToday || has("truth"));
+     const headKey = isRevealedOut
       ? "E12-03::延命后补往别苑·已揭晓"
       : "E12-03::延命后补往别苑·未揭晓";
      lines = cloneLines(headKey, { time: "下午", place: "street", duet: true })
       .concat(cloneLines("E12-03::延命后补往别苑·共用正文", { time: "下午", place: "street", duet: true }));
+     shouldInsertStreet = !isRevealedOut && !s.seen.pardonAsked && !curF.pardon_requested;
     } else {
      lines = cloneLines("E12-03", { time: "下午", place: "street", duet: true });
+     shouldInsertStreet = true;
      if (curF.named) {
       lines = lines.map(l => {
-       const t = l.text
-        .replace("小宫女听见这话，折回去又取了件衣裳。", "青葙听见这话，折回去又取了件衣裳。")
-        .replace("原来这小宫女也累了。", "原来青葙也累了。");
+       const t = l.text.replace("小宫女听见这话，折回去又取了件衣裳。", "青葙听见这话，折回去又取了件衣裳。");
        return t === l.text ? l : { ...l, text: t };
       });
      }
+    }
+    if (shouldInsertStreet) {
+     const preArriveIdx = findAnchor(lines, l => l.text.includes("别苑里人不多，临窗便能望见池子和对岸的柳树"), "E12-03 PRE_ARRIVE");
+     lines = lines.slice(0, preArriveIdx).concat(makeOutStreet(), lines.slice(preArriveIdx));
     }
     lines = normalizeSpeakers(lines, curF.named, "E12-03");
     // docs/28 §1.1: OUT_ARRIVED strictly on arriving at 別苑, NOT on carriage/departure
@@ -1299,32 +1356,32 @@ function createEngine() {
     const alreadyTruth = has("truth");
     let lines = cloneLines("E15-02", { time: timeLabel, place: "study", duet: false });
     if (alreadyTruth) {
-     lines = trimRosterAfterTruth(lines);
+     lines = trimRosterAfterTruth(lines, timeLabel);
     }
     s.mem.add("roster");
     s.f.roster = true;
-    const noticeMsg = alreadyTruth
-     ? "旧录确有一处医官姓名缺漏，已记下。"
-     : "旧录缺了一位奉召医官的姓名，仍须向当年亲历者问明。";
+    s.f.roster_arrival_known = true;
+    const noticeMsg = "旧录中有一位医官先于医案署名的几人入殿，未留姓名。";
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
       match: -1,
       apply: (f) => {
        f.roster = true;
+       f.roster_arrival_known = true;
        return { notice: noticeMsg, noticeType: "info" };
       }
      }
     ]);
     pushScene(scenes, "E15-02", timeLabel, "查旧案经手医官", stamped);
-    ledger.push([timeLabel, "核对太医院值宿与出入旧录，发现一位另奉召医官未留姓名。"]);
+    ledger.push([timeLabel, "核对太医院值宿与出入旧录，查明医案署名的几位医官之前另有一人奉召入殿，未留姓名。"]);
 
     // Case B convergence: already pardoned + today roster + not yet revealed
     if (has("pardon") && !has("truth")) {
-     const revealLines = normalizeSpeakers(
+     const revealLines = tagK11Audio(normalizeSpeakers(
       cloneLines("E15-04::B", { time: timeLabel, place: "chamber", duet: true })
        .concat(cloneLines("K11", { time: timeLabel, place: "chamber", duet: true })),
       curF.named, "K11"
-     );
+     ));
      s.mem.add("truth");
      s.f.truth = true;
      d.truthRevealedToday = true;
@@ -1363,7 +1420,7 @@ function createEngine() {
    }
 
    if (id === "pardon") {
-    if (slotIdx === 0 && has("court")) {
+    if (slotIdx === 0 && knowsUrgentDispatch(curF)) {
      d.pardon = true;
      const lines = normalizeSpeakers(
       cloneLines("E15-03::B", { time: "上午", place: "study", duet: true })
@@ -1395,8 +1452,8 @@ function createEngine() {
      ]);
      pushScene(scenes, "E15-03", "上午", "拟赦令并送达", stamped);
      ledger.push(["上午", "午前将赦令送达刑部，实际放人。"]);
-    } else if (slotIdx === 0 && !has("court")) {
-     // docs/30 §3.2 Plan A: AM pardon without court delivers via normal route, fails after noon
+    } else if (slotIdx === 0 && !knowsUrgentDispatch(curF)) {
+     // docs/30 §3.2 & docs/38 38-PRG-02: AM pardon without urgent dispatch delivers via normal route, fails after noon
      d.pardonAmNormalPending = true;
      const lines = normalizeSpeakers(
       cloneLines("E15-03::B", { time: "上午", place: "study", duet: true })
@@ -1415,22 +1472,22 @@ function createEngine() {
      d.pardonFailedToday = true;
      s.prevPardonLate = true;
      s.prevPardonFailReason = "pm_late";
-     const lines = normalizeSpeakers(
-      cloneLines("E15-03::B", { time: "下午", place: "study", duet: true })
-       .concat(cloneLines("E15-03::B_NORMAL", { time: "下午", place: "study", duet: true }))
-       .concat(cloneLines("E15-03::E", { time: "下午", place: "study", duet: true })),
-      curF.named, "E15-03E"
-     );
-     const knownTruth = has("truth");
+     const learnedNow = !knowsUrgentDispatch(curF);
+     let rawPm = cloneLines("E15-03::B", { time: "下午", place: "study", duet: true })
+      .concat(cloneLines("E15-03::B_NORMAL", { time: "下午", place: "study", duet: true }))
+      .concat(cloneLines("E15-03::E", { time: "下午", place: "study", duet: true }));
+     if (learnedNow) {
+      rawPm = rawPm.concat(cloneSlot("PARDON_LEARN", { time: "下午", place: "study", duet: true }));
+      s.f.urgent_dispatch_known = true;
+     }
+     const lines = normalizeSpeakers(rawPm, curF.named, "E15-03E");
+     const knownTruth = Boolean(curF.truth || has("truth"));
      const noticeMsg = knownTruth
-      ? "赦书送迟，今日未能救出周怀仁；下回须在上午办妥。"
-      : (!has("court")
-       ? "赦书送迟，今日未能救人；下回可先上朝问明急旨送法，再于上午办理。"
-       : "赦书送迟，今日未能救人；下回须在上午办妥。");
+      ? "赦书送迟，今日未能救出周怀仁。"
+      : "赦书送迟，今日未能救出人。";
      const sentIdx = findAnchor(lines, l => l.text.includes("才将旨意照常办了出去"), "E15-03E PARDON_SENT");
      const lateIdx = findAnchor(lines, l => l.text.includes("赦书去得迟了，人没能救下来"), "E15-03E PARDON_LATE");
-     // docs/28 §4.4: Neutral title "拟赦令并送达" initially, switching to "赦书送迟" ONLY at PARDON_LATE
-     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
+     const events = [
       {
        match: sentIdx,
        apply: (_f, td) => { td.pardon = "赦书已送交刑部。"; }
@@ -1447,9 +1504,18 @@ function createEngine() {
         return { notice: noticeMsg, noticeType: "warn", sceneTitle: "赦书送迟" };
        }
       }
-     ]);
+     ];
+     if (learnedNow) {
+      const learnIdx = findAnchor(lines, l => l.text.includes("一早便可叫他们的值事官来领"), "E15-03E PARDON_LEARN");
+      events.push({
+       match: learnIdx,
+       apply: (f) => { f.urgent_dispatch_known = true; }
+      });
+     }
+     // docs/28 §4.4: Neutral title "拟赦令并送达" initially, switching to "赦书送迟" ONLY at PARDON_LATE
+     const stamped = stampScene(lines, curF, curToday, baseHistCount, events);
      pushScene(scenes, "E15-03E", "下午", "拟赦令并送达", stamped);
-     ledger.push(["下午", "下午赦书送达，已过午时刑期，未能救人。"]);
+     ledger.push(["下午", learnedNow ? "下午赦书送达，已过午时刑期，未能救人。问明急旨直递流程。" : "下午赦书送达，已过午时刑期，未能救人。"]);
     }
     return;
    }
@@ -1457,7 +1523,7 @@ function createEngine() {
    if (id === "rescue") {
     d.fatherInPalace = true;
     const isRepeat = s.seen.k13Played;
-    const headKey = has("court") ? "E16-01::COURT" : "E16-01::A";
+    const headKey = knowsUrgentDispatch(curF) ? "E16-01::COURT" : "E16-01::A";
     let lines = cloneLines(headKey, { time: "上午", place: "study", duet: false })
      .concat(cloneLines("E16-01::WAIT", { time: "上午", place: "chamber", duet: true }));
     const arrivedStart = lines.length;
@@ -1538,6 +1604,9 @@ function createEngine() {
     const respondIdx = findAnchor(treatLines, l => l.speaker === "赵衡" && l.text.includes("听得见"), "K15 respond", painStartIdx);
     const easeIdx = findAnchor(treatLines, l => l.text.includes("腹中那阵尖锐的疼痛终于渐渐缓了下去"), "K15 ease", respondIdx);
 
+    const k14RevealIdx = findAnchor(treatLines, l => l.text.includes("并不是这么写的"), "K14 audio truth");
+    for (let i = 0; i < k14RevealIdx; i++) treatLines[i].audioMood = "plan";
+    for (let i = k14RevealIdx; i < painStartIdx; i++) treatLines[i].audioMood = "truth";
     for (let i = duskStartIdx; i < painStartIdx; i++) {
      treatLines[i].time = "日暮";
      treatLines[i].shade = "dusk";
@@ -1545,10 +1614,12 @@ function createEngine() {
     for (let i = painStartIdx; i < easeIdx; i++) {
      treatLines[i].time = "酉时";
      treatLines[i].shade = "night";
+     treatLines[i].audioMood = "crisis";
     }
     for (let i = easeIdx; i < treatLines.length; i++) {
      treatLines[i].time = "入夜";
      treatLines[i].shade = "lamplight";
+     treatLines[i].audioMood = "hush";
     }
 
     s.f.old_case_known = true;
@@ -1592,6 +1663,8 @@ function createEngine() {
     for (let i = 0; i < xuIdx; i++) { k16Raw[i].time = "入夜"; k16Raw[i].shade = "lamplight"; }
     for (let i = haiIdx; i < ziIdx; i++) { k16Raw[i].time = "亥时"; k16Raw[i].shade = "lamplight"; }
     for (let i = ziIdx; i < k16Raw.length; i++) { k16Raw[i].time = "子时"; k16Raw[i].shade = "lamplight"; }
+    for (let i = 0; i < k16Raw.length; i++) k16Raw[i].audioMood = "night-only";
+    k16Raw[ziIdx].audioSe = "se-watch-zi";
 
     const stampedK16 = stampScene(k16Raw, curF, curToday, baseHistCount, [
      {
@@ -1627,6 +1700,9 @@ function createEngine() {
     const releaseIdx = findAnchor(k17Raw, l => l.text.includes("除去她在宫中的奴籍"), "K17 RELEASE_GIRL");
     const reviewIdx = findAnchor(k17Raw, l => l.text.includes("命刑部重新查一查当年周怀仁那桩案子"), "K17 REVIEW_START");
     const departIdx = findAnchor(k17Raw, l => l.text.includes("车帘落下"), "K17 DEPART");
+    for (let i = 0; i < wonIdx; i++) k17Raw[i].audioMood = "hush";
+    for (let i = wonIdx; i < k17Raw.length; i++) k17Raw[i].audioMood = "end";
+    k17Raw[departIdx].audioSe = "se-carriage";
 
     const stampedK17 = stampScene(k17Raw, curF, curToday, baseHistCount, [
      {
@@ -1758,31 +1834,47 @@ function createEngine() {
    pushScene(scenes, "R2_lunch", "午间", "午膳", stampedR2Lunch);
   }
 
-  // docs/30 §3.2: AM normal pardon late report plays after noon, before PM action
+  // docs/30 §3.2 & docs/38 38-PRG-02: AM normal pardon late report plays after noon, before PM action
   if (d.pardonAmNormalPending) {
    d.pardonFailedToday = true;
    s.prevPardonLate = true;
    s.prevPardonFailReason = "am_normal_late";
-   const lines = normalizeSpeakers(
-    cloneLines("E15-03::AM_NORMAL_LATE", { time: "午后", place: "chamber", duet: true }),
-    curF.named, "E15-03_am_late"
-   );
+   const learnedNow = !knowsUrgentDispatch(curF);
+   let rawLate = cloneLines("E15-03::AM_NORMAL_LATE", { time: "午后", place: "chamber", duet: true });
+   if (learnedNow) {
+    rawLate = rawLate.concat(cloneSlot("PARDON_LEARN", { time: "午后", place: "chamber", duet: true }));
+    s.f.urgent_dispatch_known = true;
+   }
+   const lines = normalizeSpeakers(rawLate, curF.named, "E15-03_am_late");
    const lateIdx = findAnchor(lines, l => l.text.includes("刑部接了旨，可是已经晚了"), "E15-03 AM_NORMAL_LATE");
-   const stamped = stampScene(lines, curF, curToday, baseHistCount, [
+   const events = [
     {
      match: lateIdx,
-     apply: (_f, td) => {
-      td.pardon = "赦书未能赶上午时，今日未能救出人。";
+     apply: (f, td) => {
+      if (f.truth) {
+       delete td.pardon;
+       td.father = "赦书送迟，周怀仁今日未获救。";
+      } else {
+       td.pardon = "赦书未能赶上午时，今日未能救出人。";
+      }
       return {
-       notice: "常例送达未赶上午时；可先问明急旨送法，再于上午办理。",
+       notice: f.truth ? "赦书送迟，今日未能救出周怀仁。" : "赦书送迟，今日未能救出人。",
        noticeType: "warn",
        sceneTitle: "赦书送迟"
       };
      }
     }
-   ]);
+   ];
+   if (learnedNow) {
+    const learnIdx = findAnchor(lines, l => l.text.includes("一早便可叫他们的值事官来领"), "E15-03 AM_NORMAL_LATE PARDON_LEARN");
+    events.push({
+     match: learnIdx,
+     apply: (f) => { f.urgent_dispatch_known = true; }
+    });
+   }
+   const stamped = stampScene(lines, curF, curToday, baseHistCount, events);
    pushScene(scenes, "E15-03_am_late", "午后", "拟赦令并送达", stamped);
-   ledger.push(["上午", "上午拟赦书照常例送交刑部；午后回报未能赶上午时，未能救人。"]);
+   ledger.push(["上午", learnedNow ? "上午拟赦书照常例送交刑部；午后回报未能赶上午时，未能救人。问明急旨直递流程。" : "上午拟赦书照常例送交刑部；午后回报未能赶上午时，未能救人。"]);
   }
 
   // docs/32 体验-29 & 32-PRG-09: Endgame mandatory father-daughter core lunch + at most one 29A/29B callback
@@ -1839,11 +1931,11 @@ function createEngine() {
 
    if (hasMedicalClue(s.mem) && !has("truth")) {
     const entryKey = has("roster") ? "E15-04::A" : "E15-04::A_DEEP";
-    const revealLines = normalizeSpeakers(
+    const revealLines = tagK11Audio(normalizeSpeakers(
      cloneLines(entryKey, { time: "午后", place: "chamber", duet: true })
       .concat(cloneLines("K11", { time: "午后", place: "chamber", duet: true })),
      curF.named, "K11"
-    );
+    ));
     s.mem.add("truth");
     s.f.truth = true;
     d.truthRevealedToday = true;
@@ -1939,6 +2031,9 @@ function createEngine() {
 
     const k07Raw = normalizeSpeakers(cloneLines("K07", { time: "日暮", place: "chamber", duet: true }), curF.named, "K07");
     const xuIdx = findAnchor(k07Raw, l => l.text.includes("戌时——"), "K07 TRIAL_XU");
+    const xuConfirmIdx = findAnchor(k07Raw, l => l.text.includes("戌时了"), "K07 audio confirm");
+    for (let i = 0; i < xuConfirmIdx; i++) k07Raw[i].audioMood = "crisis";
+    for (let i = xuConfirmIdx; i < k07Raw.length; i++) k07Raw[i].audioMood = "ease-night";
     for (let i = xuIdx; i < k07Raw.length; i++) {
      k07Raw[i].time = "戌时";
      k07Raw[i].shade = "lamplight";
@@ -1956,6 +2051,12 @@ function createEngine() {
 
     // docs/28 §1.1: TRIAL_DIRECTIONS at "你叫青葙将这几句话也记下来。" (no toast); death line emits merged toast
     const k08Raw = normalizeSpeakers(cloneLines("K08", { time: "戌时", place: "chamber", shade: "lamplight", duet: true }), curF.named, "K08");
+    const k08PainIdx = k08Raw.findIndex(l => /胸腹间|那阵疼痛|眼前一黑/.test(l.text || ""));
+    for (let i = 0; i < k08Raw.length; i++) {
+     if (k08Raw[i].cue === "fall") k08Raw[i].audioMood = "hush";
+     else if (k08PainIdx >= 0 && i >= k08PainIdx) k08Raw[i].audioMood = "crisis";
+     else k08Raw[i].audioMood = "ease-night";
+    }
     const dirIdx = findAnchor(k08Raw, l => l.text.includes("你叫青葙将这几句话也记下来"), "K08 TRIAL_DIRECTIONS");
     const announceNext = !s.seen.announcedCards.has("roster_deep");
     if (announceNext) s.seen.announcedCards.add("roster_deep");
@@ -2005,6 +2106,12 @@ function createEngine() {
      );
     }
     curToday.xuNow = true;
+    const deepPainIdx = deepRaw.findIndex(l => /胸腹间|那阵疼痛|眼前一黑/.test(l.text || ""));
+    for (let i = 0; i < deepRaw.length; i++) {
+     if (deepRaw[i].cue === "fall") deepRaw[i].audioMood = "hush";
+     else if (deepPainIdx >= 0 && i >= deepPainIdx) deepRaw[i].audioMood = "crisis";
+     else deepRaw[i].audioMood = "ink-night";
+    }
     const baseDeepNotice = alreadyTruth
      ? "已记下完整病程，往后可说给周怀仁听。"
      : "已记下好转后再次发作的病程，须向当年亲历医官问明。";
@@ -2255,12 +2362,19 @@ function createEngine() {
    facts.push(["行踪", "曾于午后离宫往别苑，酉时仍然病发。", "OUT", 1]);
   }
 
-  // 4. COURT 朝务
+  // 4. COURT 朝务 (docs/38 §4.1)
   {
-   const text = f.court
-    ? "河道赈银两千两，可先由去岁河工余款拨付。早间有急旨，可交相应衙门值事官直接领回办理。"
-    : "头一回户部与工部为河道赈银争执，散朝前尚未议定。";
-   facts.push(["朝务", text, "COURT", f.court ? 2 : 1]);
+   const knownUrgent = knowsUrgentDispatch(f);
+   const parts = [
+    f.court
+     ? "河道赈银两千两，可先由去岁河工余款拨付。"
+     : "头一回户部与工部为河道赈银争执，散朝前尚未议定。"
+   ];
+   if (knownUrgent) {
+    parts.push("早间有急旨，可交相应衙门值事官直接领回办理。");
+   }
+   const rev = 1 + (knownUrgent ? 1 : 0) + (f.court ? 1 : 0);
+   facts.push(["朝务", parts.join(""), "COURT", rev]);
   }
 
   // 5. MED 病症与诊治 (docs/28 §1.4: archive switches 需参看 -> 曾建议查阅 & bumps rev)
@@ -2362,7 +2476,11 @@ function createEngine() {
   // 9. WITNESS 当年亲历者 (docs/32 体验-05)
   if (f.roster || f.deep) {
    const parts = [];
-   if (f.roster) parts.push("太医院旧录载先帝临终前有一位另奉召的医官，却未留姓名。");
+   if (f.roster) {
+    parts.push(f.roster_arrival_known
+     ? "先帝病发那阵，有一位医官先于医案署名的几人奉召入殿，旧录未留姓名。"
+     : "太医院旧录载先帝临终前有一位另奉召的医官，却未留姓名。");
+   }
    if (f.deep) parts.push("再一次熬过酉时，病势曾好转，随后又发作；现有医案缺漏，太医无从比照。");
    if (f.truth) parts.push("青葙告知父亲曾亲历先帝病发。");
    const rev = (f.roster ? 1 : 0) + (f.deep ? 1 : 0) + (f.truth ? 2 : 0);
@@ -2510,7 +2628,11 @@ function createEngine() {
   s.round = d.round;
   s.done = !!d.done;
   s.mem = new Set(Array.isArray(d.mem) ? d.mem : []);
-  s.f = { ...makeDefaultF(), ...(d.f || {}) };
+  const rawF = d.f || {};
+  s.f = { ...makeDefaultF(), ...rawF };
+  if (typeof rawF.urgent_dispatch_known === "undefined") {
+   s.f.urgent_dispatch_known = Boolean(s.f.court || s.f.pardon_ever || s.mem.has("court") || s.mem.has("pardon"));
+  }
   s.r2SawDocDinner = !!d.r2SawDocDinner;
   s.priorDoctorAtDusk = !!d.priorDoctorAtDusk;
   const ds = d.seen || {};
