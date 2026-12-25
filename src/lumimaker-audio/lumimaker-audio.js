@@ -649,6 +649,10 @@ var CONFIG = { enabled: true, volumes: TUNING.volumes, fade: TUNING.fade, duck: 
       bgm: null,
       bgs: "bgs-night"
     },
+    "garden-only": {
+      bgm: null,
+      bgs: "bgs-garden"
+    },
     hush: {
       bgm: null,
       bgs: null

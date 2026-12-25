@@ -37,6 +37,11 @@ globalThis.EmperorLiveExpr = (() => {
  const ZHAO_SMILE_BEAT_RE = /你笑着|你也跟着笑了一声|你也笑了|你笑了一声|你笑了笑|你忍不住笑了起来|竟没忍住笑了一声|心中顿时大喜|你还颇有些得意/;
  const GIRL_SMILE_BEAT_RE = /她笑了起来|她笑了笑|她笑着|她嘴角微微弯了弯|脸上的笑还没来得及收住|笑着转身/;
 
+ // Explicit, current-beat-only triggers for Zhao Heng's additional expressions (non-sticky, never override pain/smile)
+ const ZHAO_SHOCK_BEAT_RE = /心里忽然一沉|你一怔|你怔了怔|你猛地|竟真记得|当真记得|你也记得|才想起自己当真|竟然就是|已过午时|人没能救下来|已经行刑|荒唐的念头/;
+ const ZHAO_ANGRY_BEAT_RE = /陛下息怒|沉了脸|冷声|岂有此理|吵得你头疼|怎会如此迟缓|怎么还没送到|为何拖到此时/;
+ const ZHAO_PENSIVE_BEAT_RE = /你皱了皱眉|你微微蹙眉|你略一沉吟|你低头想着|你心下疑窦|却觉得不大对劲|总觉得哪里不对|莫不是|莫非|看来这病|这几日你也曾疑心|你没说话，只是|静静想着|思索片刻|若有所思|怪味/;
+
  // Explicit solemn/cold triggers for Qingxiang (strictly grim/guarded moments)
  const GIRL_COLD_RE = /听说已过午时，她便不再说话了|听到这里，她便没再往外头瞧|赦书去得迟了，人没能救下来|将她跟前那个空碗盛满了饭|两个人竟都没怎么说话|神色冷了下来|垂下眼去，不再说话/;
  const GIRL_NEUTRAL_RE = /她点了点头|敛衽行礼|神色平静|站在一旁候着/;
@@ -100,17 +105,29 @@ globalThis.EmperorLiveExpr = (() => {
     }
    }
 
-   // Current-beat-only smile checks (evaluated only on the final target beat i === end)
-   if (i === end && key !== "K11" && !(key === "K18" && line.flashbackRound === 1)) {
-    if (key === "K17" && text.includes("八月初九")) {
-     state.emperor = "smile";
-     state.girl = "smile";
-    } else {
-     if (state.emperor !== "pain" && ZHAO_SMILE_BEAT_RE.test(text)) {
+   // Current-beat-only expression checks (evaluated only on the final target beat i === end)
+   if (i === end) {
+    if (key !== "K11" && !(key === "K18" && line.flashbackRound === 1)) {
+     if (key === "K17" && text.includes("八月初九")) {
       state.emperor = "smile";
-     }
-     if (!line.isRoommate && state.emperor !== "pain" && state.girl !== "cold" && GIRL_SMILE_BEAT_RE.test(text)) {
       state.girl = "smile";
+     } else {
+      if (state.emperor !== "pain" && ZHAO_SMILE_BEAT_RE.test(text)) {
+       state.emperor = "smile";
+      }
+      if (!line.isRoommate && state.emperor !== "pain" && state.girl !== "cold" && GIRL_SMILE_BEAT_RE.test(text)) {
+       state.girl = "smile";
+      }
+     }
+    }
+    // Zhao Heng's non-sticky pensive / angry / shock expressions (never override pain or smile)
+    if (state.emperor === "neutral") {
+     if ((key === "K11" && (text.includes("我父亲") || text.includes("周怀仁"))) || ZHAO_SHOCK_BEAT_RE.test(text)) {
+      state.emperor = "shock";
+     } else if (ZHAO_ANGRY_BEAT_RE.test(text)) {
+      state.emperor = "angry";
+     } else if (ZHAO_PENSIVE_BEAT_RE.test(text)) {
+      state.emperor = "pensive";
      }
     }
    }
@@ -204,5 +221,166 @@ globalThis.EmperorLiveExpr = (() => {
   };
  }
 
- return { CONFIG, resolveAt, createBlinkController };
+ // Soft silk-chain accessory motion controller for Zhao Heng's 8 open-air crown pearls
+ // and Qingxiang's 4 open-air hairpin tassels/earrings.
+ const ACCESSORY_RIGS = {
+  emperor: {
+   width: 900, height: 1200,
+   items: [
+    { file: "assets/stage/live/rig/zhao_pearl_l_0.webp", x: 325, y: 110, w: 19, h: 137, pivotX: 334, pivotY: 115, length: 127 },
+    { file: "assets/stage/live/rig/zhao_pearl_l_1.webp", x: 337, y: 107, w: 19, h: 138, pivotX: 346, pivotY: 112, length: 128 },
+    { file: "assets/stage/live/rig/zhao_pearl_l_2.webp", x: 348, y: 103, w: 23, h: 144, pivotX: 359, pivotY: 108, length: 134 },
+    { file: "assets/stage/live/rig/zhao_pearl_r_0.webp", x: 554, y: 162, w: 18, h: 126, pivotX: 563, pivotY: 167, length: 116 },
+    { file: "assets/stage/live/rig/zhao_pearl_r_1.webp", x: 565, y: 160, w: 18, h: 126, pivotX: 574, pivotY: 164, length: 117 },
+    { file: "assets/stage/live/rig/zhao_pearl_r_2.webp", x: 576, y: 158, w: 18, h: 126, pivotX: 585, pivotY: 162, length: 117 },
+    { file: "assets/stage/live/rig/zhao_pearl_r_3.webp", x: 588, y: 155, w: 18, h: 127, pivotX: 597, pivotY: 160, length: 117 },
+    { file: "assets/stage/live/rig/zhao_pearl_r_4.webp", x: 600, y: 153, w: 18, h: 125, pivotX: 609, pivotY: 157, length: 116 }
+   ]
+  },
+  girl: {
+   width: 648, height: 864,
+   items: [
+    { file: "assets/stage/live/rig/qing_tassel_l.webp", x: 214, y: 182, w: 22, h: 64, pivotX: 224, pivotY: 186, length: 56 },
+    { file: "assets/stage/live/rig/qing_tassel_r.webp", x: 404, y: 182, w: 22, h: 62, pivotX: 413, pivotY: 186, length: 54 },
+    { file: "assets/stage/live/rig/qing_earring_r.webp", x: 365, y: 262, w: 23, h: 54, pivotX: 375, pivotY: 266, length: 46 }
+   ]
+  }
+ };
+
+ function createAccessoryController(getCanvases) {
+  let running = false;
+  let rafId = null;
+  let loaded = false;
+  let lastNow = 0;
+  let t0 = 0;
+
+  const rigs = {};
+  for (const role of ["emperor", "girl"]) {
+   rigs[role] = ACCESSORY_RIGS[role].items.map((meta, i) => ({
+    meta,
+    img: null,
+    ready: false,
+    angle: 0,
+    vel: 0,
+    tipAngle: 0,
+    tipVel: 0,
+    phase: i * 0.68
+   }));
+  }
+
+  function reducedMotion() {
+   try {
+    return !!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+   } catch (_) {
+    return false;
+   }
+  }
+
+  function ensureLoaded() {
+   if (loaded || typeof Image !== "function") return;
+   loaded = true;
+   for (const role of ["emperor", "girl"]) {
+    for (const item of rigs[role]) {
+     const img = new Image();
+     img.onload = () => {
+      item.img = img;
+      item.ready = true;
+      if (!running || reducedMotion()) drawStatic();
+     };
+     img.src = item.meta.file;
+    }
+   }
+  }
+
+  function drawRole(role, canvas, staticOnly) {
+   if (!canvas || typeof canvas.getContext !== "function") return;
+   const ctx = canvas.getContext("2d");
+   if (!ctx) return;
+   const spec = ACCESSORY_RIGS[role];
+   ctx.clearRect(0, 0, spec.width, spec.height);
+   const SLICES = 10;
+   for (const item of rigs[role]) {
+    if (!item.ready || !item.img) continue;
+    const m = item.meta;
+    if (staticOnly) {
+     ctx.drawImage(item.img, m.x, m.y, m.w, m.h);
+     continue;
+    }
+    const baseA = item.angle;
+    const lagA = item.tipAngle - baseA;
+    const sliceH = m.h / SLICES;
+    for (let s = 0; s < SLICES; s++) {
+     const sy = s * sliceH;
+     const u = Math.max(0, (m.y + sy + sliceH * 0.5 - m.pivotY) / Math.max(1, m.length));
+     const dx = Math.sin(baseA) * m.length * u + Math.sin(lagA) * m.length * (u * u * 0.8);
+     const dy = (Math.cos(baseA) - 1) * m.length * u * 0.35;
+     ctx.drawImage(item.img, 0, sy, m.w, sliceH + 0.8, m.x + dx, m.y + sy + dy, m.w, sliceH + 0.8);
+    }
+   }
+  }
+
+  function drawStatic() {
+   const canvases = getCanvases();
+   drawRole("emperor", canvases.emperor, true);
+   drawRole("girl", canvases.girl, true);
+  }
+
+  function frame(now) {
+   if (!running) return;
+   const dt = lastNow ? Math.min(0.033, Math.max(0.001, (now - lastNow) / 1000)) : 0.016;
+   lastNow = now;
+   const t = (now - t0) / 1000;
+   const env = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 0.52 - 0.6));
+
+   for (const role of ["emperor", "girl"]) {
+    const maxA = role === "emperor" ? 0.13 : 0.11;
+    for (const item of rigs[role]) {
+     const wave = (Math.sin(t * 1.48 + item.phase) * 0.034 + Math.sin(t * 2.45 + item.phase * 1.5) * 0.011) * env;
+     const acc = -15 * (item.angle - wave) - 2.8 * item.vel;
+     item.vel += acc * dt;
+     item.angle += item.vel * dt;
+     if (item.angle > maxA) { item.angle = maxA; item.vel *= -0.25; }
+     if (item.angle < -maxA) { item.angle = -maxA; item.vel *= -0.25; }
+
+     const tipAcc = -18 * (item.tipAngle - item.angle) - 3.0 * item.tipVel;
+     item.tipVel += tipAcc * dt;
+     item.tipAngle += item.tipVel * dt;
+    }
+   }
+
+   const canvases = getCanvases();
+   drawRole("emperor", canvases.emperor, false);
+   drawRole("girl", canvases.girl, false);
+   if (typeof requestAnimationFrame === "function") {
+    rafId = requestAnimationFrame(frame);
+   }
+  }
+
+  return {
+   start() {
+    ensureLoaded();
+    if (reducedMotion()) {
+     drawStatic();
+     return;
+    }
+    if (running) return;
+    running = true;
+    t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+    lastNow = t0;
+    if (typeof requestAnimationFrame === "function") {
+     rafId = requestAnimationFrame(frame);
+    }
+   },
+   stop() {
+    running = false;
+    if (rafId !== null && typeof cancelAnimationFrame === "function") {
+     cancelAnimationFrame(rafId);
+    }
+    rafId = null;
+    drawStatic();
+   }
+  };
+ }
+
+ return { CONFIG, resolveAt, createBlinkController, createAccessoryController };
 })();

@@ -4,6 +4,16 @@
 (() => {
 const TIMES = EmperorV03Engine.TIMES;
 const $ = id => document.getElementById(id);
+let lastDawnBellRound = 0;
+
+function playDawnBellOnce() {
+ const r = state()?.round || 0;
+ if (r > lastDawnBellRound && !isInFlashbackAudioMute()) {
+  lastDawnBellRound = r;
+  sound("se-dawn");
+ }
+}
+
 function isFlashbackChapter(c) {
  return !!(c && (c.key === "K18" || c.key === "flashback_intro" || c.key === "flashback_plan" || c.isFlashbackPlan || c.isFlashback));
 }
@@ -11,6 +21,38 @@ function isInFlashbackAudioMute() {
  return mode === "read" && isFlashbackChapter(chapters[chapter]);
 }
 const sound = id => { if (!isInFlashbackAudioMute()) window.lmaSe?.(id); };
+let achAudioCtx = null;
+function playAchChime(idx = 0) {
+ if (isInFlashbackAudioMute()) return;
+ if (typeof window !== "undefined" && window.lmaIsEnabled && !window.lmaIsEnabled()) return;
+ const Ctx = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
+ if (!Ctx) return;
+ try {
+  if (!achAudioCtx) achAudioCtx = new Ctx();
+  if (achAudioCtx.state === "suspended") achAudioCtx.resume?.();
+  const now = achAudioCtx.currentTime;
+  const notes = [
+   [1174.66, 1760.0], // D6 + A6
+   [1318.51, 1975.53], // E6 + B6
+   [1567.98, 2349.32]  // G6 + D7
+  ];
+  const pair = notes[Math.min(idx, notes.length - 1)];
+  pair.forEach((freq, n) => {
+   const osc = achAudioCtx.createOscillator();
+   const gain = achAudioCtx.createGain();
+   osc.type = n === 0 ? "sine" : "triangle";
+   osc.frequency.setValueAtTime(freq, now);
+   const peak = n === 0 ? 0.16 : 0.055;
+   gain.gain.setValueAtTime(0.0001, now);
+   gain.gain.exponentialRampToValueAtTime(peak, now + 0.01);
+   gain.gain.exponentialRampToValueAtTime(0.0001, now + (n === 0 ? 0.78 : 0.48));
+   osc.connect(gain);
+   gain.connect(achAudioCtx.destination);
+   osc.start(now);
+   osc.stop(now + 0.82);
+  });
+ } catch {}
+}
 
 let engine = EmperorV03Engine.createEngine();
 let ACTION = EmperorV03Engine.ACTIONS;
@@ -25,7 +67,13 @@ const cardMeta = k => engine.cardMeta(k);
 let mode = "", page = 0, slotFirst = null, book = [], bookToday = [], bookIndex = 0, pageCount = 1;
 let chapters = [], chapter = 0, beat = 0, played = new Set(), toastPlayed = new Set(), audioMood = "";
 const backlog = typeof EmperorBacklog !== "undefined" ? EmperorBacklog.createBacklog() : null;
+const ach = typeof EmperorAchievements !== "undefined" ? EmperorAchievements.createManager() : null;
 let currentBatchId = 0, backlogRoundKey = "", lastFocusBeforeDialog = null;
+let roundRunMeta = null, dayEndCheckedForBatch = false, dailyAchIdx = 0, achTimers = [];
+
+function clearAchTimers() {
+ while (achTimers.length) clearTimeout(achTimers.pop());
+}
 const liveExpr = typeof EmperorLiveExpr !== "undefined" ? EmperorLiveExpr : null;
 const stageMotionApi = typeof EmperorStageMotion !== "undefined" ? EmperorStageMotion : null;
 const stageMotion = stageMotionApi ? stageMotionApi.createController(() => ({
@@ -36,6 +84,9 @@ const stageMotion = stageMotionApi ? stageMotionApi.createController(() => ({
 const blinkCtrl = liveExpr ? liveExpr.createBlinkController(
  () => ({ emperor: $("actorEmperor"), girl: $("actorGirl") }),
  () => (mode === "prologue" || mode === "read" || mode === "morning") && !isOnFlashbackPlan()
+) : null;
+const accessoryCtrl = liveExpr && liveExpr.createAccessoryController ? liveExpr.createAccessoryController(
+ () => ({ emperor: $("accEmperor"), girl: $("accGirl") })
 ) : null;
 
 function visibleProgress() {
@@ -81,17 +132,137 @@ function canShowBacklog() {
  return !!(backlog && mode && mode !== "intro" && mode !== "end" && !isOnFlashbackPlan());
 }
 
+function syncGalleryBtn() {
+ const count = ach ? ach.unlockedCount() : 0;
+ const topBtn = $("galleryBtn");
+ const badge = $("galleryBadge");
+ const covBtn = $("coverGalleryBtn");
+ const showTop = count > 0 && mode && mode !== "intro" && mode !== "prologue" && !isOnFlashbackPlan();
+ if (topBtn) topBtn.hidden = !showTop;
+ if (badge) {
+  const showDot = showTop && ach && ach.hasUnread();
+  badge.hidden = !showDot;
+  badge.textContent = showDot ? "新" : "";
+ }
+ if (covBtn) covBtn.hidden = !(count > 0 && mode === "intro");
+}
+
 function syncBacklogBtn() {
  const btn = $("backlogBtn");
  if (btn) btn.hidden = !canShowBacklog();
+ syncGalleryBtn();
 }
 
 function isBacklogOpen() {
  return !!$("backlogDialog")?.open;
 }
 
+let pendingConfirm = null;
+
+function isConfirmOpen() {
+ return !!$("confirmDialog")?.open;
+}
+
+function closeConfirm(runAction = false) {
+ const dlg = $("confirmDialog");
+ const fn = pendingConfirm;
+ pendingConfirm = null;
+ if (dlg) {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.open = false;
+ }
+ if (runAction && typeof fn === "function") fn();
+}
+
+function askConfirm(msg, onConfirm) {
+ const dlg = $("confirmDialog");
+ if (dlg && typeof dlg.showModal === "function") {
+  pendingConfirm = onConfirm;
+  const msgEl = $("confirmMsg");
+  if (msgEl) msgEl.textContent = msg;
+  dlg.showModal();
+  return;
+ }
+ if (typeof confirm === "function" && confirm(msg)) onConfirm();
+}
+
+function isGalleryOpen() {
+ return !!$("galleryDialog")?.open;
+}
+
+function isComicZoomOpen() {
+ return !!$("comicZoomDialog")?.open;
+}
+
 function isAnyDialogOpen() {
- return !!$("notebook")?.open || isBacklogOpen();
+ return !!$("notebook")?.open || isBacklogOpen() || isConfirmOpen() || isGalleryOpen() || isComicZoomOpen();
+}
+
+function openGallery() {
+ if (!ach || ach.unlockedCount() === 0) return;
+ if (isBacklogOpen()) closeBacklog(true);
+ if ($("notebook")?.open) closeBook(true);
+ lastFocusBeforeDialog = document.activeElement;
+ ach.markAllRead();
+ syncGalleryBtn();
+ const galTitle = $("galleryTitle");
+ if (galTitle) galTitle.textContent = "成就 · " + ach.unlockedCount() + " / " + ach.CATALOG.length;
+ const grid = $("galleryGrid");
+ if (grid) {
+  const items = ach.getGalleryItems();
+  grid.innerHTML = items.map(item => {
+   if (!item.unlocked) {
+    return '<div class="gallery-card is-locked" aria-hidden="true"><span>未遇</span></div>';
+   }
+   return '<button type="button" class="gallery-card" data-do="comic-zoom" data-id="' + esc(item.id) + '">' +
+    '<div class="ach-paper"><img src="' + esc(item.img) + '" alt="' + esc(item.title) + '" draggable="false"></div>' +
+    '<div class="gallery-card-info"><b>' + esc(item.title) + '</b></div>' +
+   '</button>';
+  }).join("");
+ }
+ const dlg = $("galleryDialog");
+ if (dlg) {
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.open = true;
+ }
+ sound("se-page");
+}
+
+function closeGallery(skipRestore = false) {
+ const dlg = $("galleryDialog");
+ if (dlg) {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.open = false;
+ }
+ if (!skipRestore && lastFocusBeforeDialog && typeof lastFocusBeforeDialog.focus === "function") {
+  try { lastFocusBeforeDialog.focus({ preventScroll: true }); } catch {}
+  lastFocusBeforeDialog = null;
+ }
+}
+
+function openComicZoom(id) {
+ const item = ach && ach.getById(id);
+ if (!item) return;
+ ach.markAllRead();
+ syncGalleryBtn();
+ const titleEl = $("comicZoomTitle");
+ const imgEl = $("comicZoomImg");
+ if (titleEl) titleEl.textContent = item.title;
+ if (imgEl) { imgEl.src = item.img; imgEl.alt = item.title; }
+ const dlg = $("comicZoomDialog");
+ if (dlg) {
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.open = true;
+ }
+ sound("se-page");
+}
+
+function closeComicZoom() {
+ const dlg = $("comicZoomDialog");
+ if (dlg) {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.open = false;
+ }
 }
 
 function view(newMode) {
@@ -100,6 +271,10 @@ function view(newMode) {
  if (blinkCtrl) {
   if (mode === "prologue" || mode === "read" || mode === "morning") blinkCtrl.start();
   else blinkCtrl.stop();
+ }
+ if (accessoryCtrl) {
+  if (mode === "prologue" || mode === "read" || mode === "morning") accessoryCtrl.start();
+  else accessoryCtrl.stop();
  }
  if (stageMotion && mode !== "prologue" && mode !== "read" && mode !== "morning") {
   stageMotion.stop();
@@ -123,51 +298,137 @@ let bookScrollMode = true;
 let seenFactMaxRev = new Map();
 let unreadSnapshot = new Set();
 
-const SAVE_KEY = "emperor_timeloop_v05b_save_v1";
+let cachedSave = null;
+let saveGeneration = 0;
+let cloudSaveLoading = false;
+let cloudSaveHintText = "";
+let cloudSaveSafetyTimer = null;
 
-function getStore() {
- try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; }
+function isValidSavePayload(parsed) {
+ return !!(parsed && !parsed.cleared && parsed.v === 1 && parsed.engine && parsed.engine.data);
 }
 
-function readSavedState() {
- const store = getStore();
- if (!store) return null;
+function getCloudSave() {
  try {
-  const raw = store.getItem(SAVE_KEY);
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  if (!parsed || parsed.v !== 1 || !parsed.engine || !parsed.engine.data) return null;
-  return parsed;
+  return (typeof window !== "undefined" && window.EmperorCloudSave) || null;
  } catch {
   return null;
  }
 }
 
+function readSavedState() {
+ const cloud = getCloudSave();
+ if (cloud && typeof cloud.readSync === "function") {
+  try {
+   const parsed = cloud.readSync();
+   if (parsed && Array.isArray(parsed.achievements)) ach?.importIds(parsed.achievements);
+   cachedSave = isValidSavePayload(parsed) ? parsed : null;
+  } catch {
+   cachedSave = null;
+  }
+ }
+ return isValidSavePayload(cachedSave) ? cachedSave : null;
+}
+
+function hydrateCloudSave() {
+ const cloud = getCloudSave();
+ if (!cloud || typeof cloud.read !== "function") return;
+ const gen = saveGeneration;
+ const isAsyncCloud = !!cloud.isAsync;
+ if (isAsyncCloud) {
+  cloudSaveLoading = true;
+  cloudSaveHintText = "正在读取云端进度…";
+  if (mode === "intro") syncCoverSaveUI();
+  if (cloudSaveSafetyTimer) clearTimeout(cloudSaveSafetyTimer);
+  cloudSaveSafetyTimer = setTimeout(() => {
+   if (cloudSaveLoading) {
+    cloudSaveLoading = false;
+    cloudSaveHintText = "";
+    if (mode === "intro") syncCoverSaveUI();
+   }
+  }, 6000);
+ }
+ try {
+  const res = cloud.read();
+  if (res && typeof res.then === "function") {
+   res.then(r => {
+    if (cloudSaveSafetyTimer) { clearTimeout(cloudSaveSafetyTimer); cloudSaveSafetyTimer = null; }
+    cloudSaveLoading = false;
+    if (gen !== saveGeneration) return;
+    if (r && r.ok) {
+     if (r.data && Array.isArray(r.data.achievements)) ach?.importIds(r.data.achievements);
+     cachedSave = isValidSavePayload(r.data) ? r.data : null;
+     cloudSaveHintText = "";
+    } else if (r && r.reason === "NOT_LOGGED_IN") {
+     cloudSaveHintText = "未登录，当前暂不同步云端进度";
+    } else if (r && r.reason && r.reason !== "BUSY") {
+     cloudSaveHintText = "云端进度读取失败，可刷新重试或直接开始";
+    } else {
+     cloudSaveHintText = "";
+    }
+    if (mode === "intro") syncCoverSaveUI();
+   }).catch(() => {
+    if (cloudSaveSafetyTimer) { clearTimeout(cloudSaveSafetyTimer); cloudSaveSafetyTimer = null; }
+    cloudSaveLoading = false;
+    cloudSaveHintText = "";
+    if (mode === "intro") syncCoverSaveUI();
+   });
+  } else if (res && res.ok) {
+   cloudSaveLoading = false;
+   if (res.data && Array.isArray(res.data.achievements)) ach?.importIds(res.data.achievements);
+   cachedSave = isValidSavePayload(res.data) ? res.data : null;
+   cloudSaveHintText = "";
+   if (mode === "intro") syncCoverSaveUI();
+  }
+ } catch {
+  cloudSaveLoading = false;
+  cloudSaveHintText = "";
+  if (mode === "intro") syncCoverSaveUI();
+ }
+}
+
 function clearProgress() {
- const store = getStore();
- if (!store) return;
- try { store.removeItem(SAVE_KEY); } catch {}
+ saveGeneration += 1;
+ cachedSave = null;
+ const cloud = getCloudSave();
+ if (!cloud) return;
+ // Preserve unlocked achievement comics across restarts & victories using cleared tombstone
+ if (ach && ach.unlockedCount() > 0 && typeof cloud.write === "function") {
+  try {
+   const res = cloud.write({ v: 1, cleared: true, ts: Date.now(), achievements: ach.exportIds() });
+   if (res && typeof res.catch === "function") res.catch(() => {});
+  } catch {}
+  return;
+ }
+ if (typeof cloud.clear !== "function") return;
+ try { cloud.clear(); } catch {}
 }
 
 function saveProgress() {
- const store = getStore();
- if (!store) return;
  if (engine.state.done) return;
  const engSave = engine.exportSave?.();
  if (!engSave) return;
+ saveGeneration += 1;
  const payload = {
   v: 1,
   ts: Date.now(),
   engine: engSave,
   seenFactMaxRev: [...seenFactMaxRev.entries()],
-  backlog: backlog ? backlog.exportCommitted() : null
+  backlog: backlog ? backlog.exportCommitted() : null,
+  achievements: ach ? ach.exportIds() : []
  };
+ cachedSave = payload;
+ const cloud = getCloudSave();
+ if (!cloud || typeof cloud.write !== "function") return;
  try {
-  store.setItem(SAVE_KEY, JSON.stringify(payload));
+  const res = cloud.write(payload);
+  if (res && typeof res.catch === "function") res.catch(() => {});
  } catch {
   try {
-   delete payload.backlog;
-   store.setItem(SAVE_KEY, JSON.stringify(payload));
+   const slim = { ...payload };
+   delete slim.backlog;
+   cachedSave = slim;
+   cloud.write(slim);
   } catch {}
  }
 }
@@ -178,17 +439,24 @@ function syncCoverSaveUI() {
  const contLbl = $("continueLabel");
  const proBtn = $("prologueBtn");
  const proLbl = $("prologueLabel");
+ const hintEl = $("coverSaveHint");
  if (!contBtn || !proBtn) return;
  const hasSave = !!(saved && saved.engine && typeof saved.engine.round === "number");
- contBtn.hidden = !hasSave;
+ contBtn.hidden = !hasSave || cloudSaveLoading;
  contBtn.classList.toggle("is-continue", hasSave);
  if (hasSave && contLbl) {
   contLbl.textContent = "继续轮回 · 第" + saved.engine.round + "回";
  }
+ proBtn.disabled = cloudSaveLoading;
  proBtn.classList.toggle("as-secondary", hasSave);
  if (proLbl) {
-  proLbl.textContent = hasSave ? "重新开启轮回" : "开启轮回";
+  proLbl.textContent = cloudSaveLoading ? "读取进度中…" : (hasSave ? "重新开启轮回" : "开启轮回");
  }
+ if (hintEl) {
+  hintEl.hidden = !cloudSaveHintText;
+  hintEl.textContent = cloudSaveHintText;
+ }
+ syncGalleryBtn();
 }
 
 function esc(str) {
@@ -483,7 +751,7 @@ function syncStageAudio(c, line) {
   (c.key.startsWith("E15-03") && line && /已过午时|来不及|没能赶上|已经来不及/.test(line.text || ""))
  ) {
   nextMood = "truth";
- } else if ((line && line.shade === "dusk") || c.key === "E14-05A") {
+ } else if (((c.key === "K01" || c.key === "E12-04") && line && line.shade === "dusk") || c.key === "E14-05A") {
   nextMood = "crisis";
  } else if (c.key === "K05" || c.key === "K10" || c.key === "pardon_return") {
   nextMood = "ease";
@@ -504,6 +772,44 @@ function isOnFlashbackPlan() {
  const c = chapters[chapter];
  const line = c && c.lines && c.lines[beat];
  return mode === "read" && !!(c && (c.isFlashbackPlan || c.key === "flashback_plan" || (line && line.isFlashbackPlan)));
+}
+
+function isOnDailySummary() {
+ const c = chapters[chapter];
+ const line = c && c.lines && c.lines[beat];
+ return mode === "read" && !!(c && line && (c.key === "daily" || line.shade === "daily"));
+}
+
+function renderDailyAchBox(animate = false) {
+ const dailyAchEl = $("dailyAchBox");
+ const stageEl = $("stage");
+ if (!dailyAchEl) return;
+ const newItems = ach ? ach.getDayNewItems() : [];
+ if (!newItems.length) {
+  dailyAchEl.hidden = true;
+  dailyAchEl.innerHTML = "";
+  stageEl?.classList?.toggle("has-ach", false);
+  stageEl?.classList?.toggle("has-triple", false);
+  return;
+ }
+ const count = newItems.length;
+ const layoutCls = count >= 3 ? " is-triple" : count === 2 ? " is-multi" : "";
+ stageEl?.classList?.toggle("has-ach", true);
+ stageEl?.classList?.toggle("has-triple", count >= 3);
+ dailyAchEl.hidden = false;
+ dailyAchEl.innerHTML =
+  '<div class="daily-ach-list' + layoutCls + '">' +
+  newItems.map((item, idx) =>
+   '<button type="button" class="daily-ach-card' + (animate ? " is-fresh" : "") + '" style="--ach-i:' + idx + '" data-do="comic-zoom" data-id="' + esc(item.id) + '">' +
+    '<div class="ach-paper">' +
+     '<span class="ach-seal" aria-hidden="true">新成就</span>' +
+     '<img src="' + esc(item.img) + '" alt="' + esc(item.title) + '" draggable="false">' +
+    '</div>' +
+    '<div class="daily-ach-meta"><b>' + esc(item.title) + '</b></div>' +
+   '</button>'
+  ).join("") +
+  '</div>' +
+  '<div class="daily-ach-progress' + (animate ? " is-fresh" : "") + '">成就进度 <b>' + ach.unlockedCount() + '</b> / ' + ach.CATALOG.length + '</div>';
 }
 
 function paint() {
@@ -581,11 +887,49 @@ function paint() {
 
  const displayedText = isDialogue ? line.text.replace(/^[“”]+|[“”]+$/g, "") : line.text;
  const storyEl = $("story");
+ const dailyAchEl = $("dailyAchBox");
  if (isDailyCard && Array.isArray(line.ledger)) {
   storyEl.innerHTML = renderLedgerRows(line.ledger);
+  if (ach && !dayEndCheckedForBatch && roundRunMeta) {
+   dayEndCheckedForBatch = true;
+   dailyAchIdx = 0;
+   ach.checkDayEnd({ ...roundRunMeta, won: !!state().done });
+   if (!state().done && ach.getDayNewItems().length > 0) saveProgress();
+  }
+  const newItems = ach ? ach.getDayNewItems() : [];
+  const hasNewAch = newItems.length > 0;
+  const achSoundKey = "daily-ach:" + chapter + ":" + beat;
+  const isFreshReveal = hasNewAch && !toastPlayed.has(achSoundKey);
+  renderDailyAchBox(isFreshReveal);
+  if (isFreshReveal) {
+   toastPlayed.add(achSoundKey);
+   clearAchTimers();
+   if (typeof setTimeout === "function") {
+    newItems.forEach((_, idx) => {
+     const stampAt = 1260 + idx * 500;
+     achTimers.push(setTimeout(() => {
+      if (isOnDailySummary()) {
+       if (idx === 0) sound("se-place");
+       playAchChime(idx);
+      }
+     }, stampAt));
+    });
+   }
+  }
  } else {
+  clearAchTimers();
   storyEl.textContent = displayedText;
+  if (dailyAchEl) { dailyAchEl.hidden = true; dailyAchEl.innerHTML = ""; }
+  $("stage")?.classList?.toggle("has-ach", false);
+  if (ach && mode === "read" && !isFlashbackScene) {
+   ach.checkBeat(c, line);
+  }
  }
+ if ($("advance")) {
+  $("advance").disabled = isDailyCard;
+  if (isDailyCard && document.activeElement === $("advance")) $("advance").blur?.();
+ }
+ syncGalleryBtn();
  if (storyEl && storyEl.classList && storyEl.classList.toggle) {
   storyEl.classList.toggle("line-in", false);
   void storyEl.offsetWidth;
@@ -641,7 +985,8 @@ function paint() {
  }
 
  $("expand").hidden = true;
- $("next").textContent = !last ? "继续  ▸"
+ $("next").textContent = isDailyCard ? "确认"
+  : !last ? "继续  ▸"
   : mode === "prologue" ? "进入日程安排"
   : mode === "morning" ? "进入日程安排"
   : mode === "read" ? (state().done ? "回到封面" : "再次醒来")
@@ -652,10 +997,12 @@ function paint() {
  if (line.cue && !played.has(chapter + ":" + line.cue)) {
   played.add(chapter + ":" + line.cue);
   if (!isInFlashbackAudioMute()) {
-   if (line.cue === "fall") sound("se-clear");
-   if (line.cue === "turn") window.lmaMe?.("me-turn");
-   if (line.cue === "wake") sound("se-dawn");
+   if (line.cue === "wake") playDawnBellOnce();
   }
+ }
+ if (line.audioMe && !played.has(chapter + ":" + beat + ":me:" + line.audioMe)) {
+  played.add(chapter + ":" + beat + ":me:" + line.audioMe);
+  if (!isInFlashbackAudioMute()) window.lmaMe?.(line.audioMe);
  }
  if (line.audioSe && !played.has(chapter + ":" + beat + ":se:" + line.audioSe)) {
   played.add(chapter + ":" + beat + ":se:" + line.audioSe);
@@ -676,9 +1023,11 @@ function move(action) {
  if (beat + 1 < c.lines.length) {
   beat++;
  } else if (chapter + 1 < chapters.length) {
+  const leavingFlashback = isFlashbackChapter(c);
+  const enteringDaily = chapters[chapter + 1]?.key === "daily";
   chapter++;
   beat = 0;
-  sound("se-page");
+  if (!leavingFlashback && !enteringDaily) sound("se-page");
  } else {
   if (mode === "prologue") {
    backlog?.commitCheckpoint();
@@ -695,13 +1044,16 @@ function move(action) {
   }
   if (mode === "read") {
    if (state().done) {
+    ach?.flushPending();
+    ach?.clearDayNew();
     clearProgress();
     restart(true);
     return;
    }
+   ach?.clearDayNew();
    backlog?.commitCheckpoint();
    engine.act("next");
-   sound("se-dawn");
+   playDawnBellOnce();
    if (state().phase === "morning") {
     saveProgress();
     startScene("morning", state().morningScenes);
@@ -717,13 +1069,21 @@ function move(action) {
  if (document.activeElement?.hidden) $("advance").focus({ preventScroll: true });
 }
 
-function restart(skipConfirm = false) {
- if (!skipConfirm && mode !== "intro" && !confirm("重新开始，清除已记下的事情？")) return;
+function doRestart() {
  if ($("notebook")?.open) closeBook(true);
  if (isBacklogOpen()) closeBacklog(true);
+ if (isConfirmOpen()) closeConfirm(false);
+ if (isComicZoomOpen()) closeComicZoom();
+ if (isGalleryOpen()) closeGallery(true);
  clearProgress();
+ ach?.resetRunCounters();
+ clearAchTimers();
+ roundRunMeta = null;
+ dayEndCheckedForBatch = false;
+ dailyAchIdx = 0;
  backlog?.clear();
  backlogRoundKey = "";
+ lastDawnBellRound = 0;
  engine = EmperorV03Engine.createEngine();
  seenFactMaxRev = new Map();
  unreadSnapshot = new Set();
@@ -736,6 +1096,14 @@ function restart(skipConfirm = false) {
  $("story").textContent = $("bookPage").innerHTML = "";
  $("gainToast").hidden = true;
  $("introTitle").focus({ preventScroll: true });
+}
+
+function restart(skipConfirm = false) {
+ if (!skipConfirm && mode !== "intro") {
+  askConfirm("重新开始，清除已记下的事情？", doRestart);
+  return;
+ }
+ doRestart();
 }
 
 function act(k, v) {
@@ -773,19 +1141,27 @@ function act(k, v) {
    return;
   }
   case "prologue": {
-   if (readSavedState() && !confirm("重新开启轮回，清除当前进度？")) return;
-   clearProgress();
-   backlog?.clear();
-   backlogRoundKey = "";
-   engine = EmperorV03Engine.createEngine();
-   seenFactMaxRev = new Map();
-   unreadSnapshot = new Set();
-   bookToday = [];
-   const k00 = (EmperorV03Script["K00"] || []).map(l => ({ ...l }));
-   startScene("prologue", [{ key: "K00", t: "第一回", title: "八月初八", lines: k00 }]);
-   sound("se-page");
+   const startFresh = () => {
+    clearProgress();
+    backlog?.clear();
+    backlogRoundKey = "";
+    engine = EmperorV03Engine.createEngine();
+    seenFactMaxRev = new Map();
+    unreadSnapshot = new Set();
+    bookToday = [];
+    const k00 = (EmperorV03Script["K00"] || []).map(l => ({ ...l }));
+    startScene("prologue", [{ key: "K00", t: "第一回", title: "八月初八", lines: k00 }]);
+    sound("se-page");
+   };
+   if (readSavedState()) {
+    askConfirm("重新开启轮回，清除当前进度？", startFresh);
+    return;
+   }
+   startFresh();
    return;
   }
+  case "confirm-ok": closeConfirm(true); return;
+  case "confirm-cancel": closeConfirm(false); return;
   case "legacy":
    clearProgress();
    backlog?.clear();
@@ -827,6 +1203,26 @@ function act(k, v) {
    return;
   case "backlog-close":
    closeBacklog();
+   return;
+  case "gallery":
+   if (isGalleryOpen()) closeGallery();
+   else openGallery();
+   return;
+  case "gallery-close":
+   closeGallery();
+   return;
+  case "comic-zoom":
+   if (v) openComicZoom(v);
+   return;
+  case "comic-zoom-close":
+   closeComicZoom();
+   return;
+  case "daily-ach-nav":
+   if (ach && ach.getDayNewItems().length > 1) {
+    dailyAchIdx += Number(v) || 0;
+    renderDailyAchBox(false);
+    sound("se-page");
+   }
    return;
   case "book": bookIndex = (bookIndex + Number(v) + book.length) % book.length; showBook(); sound("se-page"); return;
   case "forward":
@@ -915,6 +1311,16 @@ function act(k, v) {
   case "run":
    if (s.pick) { plan("还有选中的事项未放入时段，请点选时段或取消。"); return; }
    slotFirst = null;
+   roundRunMeta = {
+    round: s.round,
+    hadCourtOption: sortedAvail().includes("court") && valid("court", 0),
+    didCourt: s.slots[0]?.id === "court",
+    courtDoneEver: !!s.f.court,
+    emptySchedule: !s.slots[0] && !s.slots[1]
+   };
+   dayEndCheckedForBatch = false;
+   dailyAchIdx = 0;
+   ach?.clearDayNew();
    sound("se-run");
    engine.act("run");
    if (!state().done) saveProgress();
@@ -939,13 +1345,16 @@ document.addEventListener("click", e => {
    if (targetSlot >= 0) { placeAt(targetSlot, id); return; }
   }
   act(a.dataset.do, a.dataset.id);
- } else if (!a && !isAnyDialogOpen() && !isOnFlashbackPlan() && e.target.closest("#stage")) {
+ } else if (!a && !isAnyDialogOpen() && !isOnFlashbackPlan() && !isOnDailySummary() && e.target.closest("#stage")) {
   move("forward");
  }
 });
 document.addEventListener("keydown", e => {
  if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
  if (e.key === "Escape") {
+  if (isComicZoomOpen()) { e.preventDefault(); closeComicZoom(); return; }
+  if (isGalleryOpen()) { e.preventDefault(); closeGallery(); return; }
+  if (isConfirmOpen()) { e.preventDefault(); closeConfirm(false); return; }
   if (isBacklogOpen()) { e.preventDefault(); closeBacklog(); return; }
   if ($("notebook")?.open) { e.preventDefault(); closeBook(); return; }
   return;
@@ -972,6 +1381,7 @@ document.addEventListener("keydown", e => {
   return;
  }
  if (e.key === " " || e.code === "Space") {
+  if (isOnDailySummary()) { e.preventDefault(); return; }
   if (!$("notebook").open && mode !== "intro" && mode !== "plan" && !document.activeElement?.closest("#bar")) {
    e.preventDefault();
    move("forward");
@@ -979,6 +1389,7 @@ document.addEventListener("keydown", e => {
   return;
  }
  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+ if (isOnDailySummary() && e.key === "ArrowRight") { e.preventDefault(); return; }
  const dir = e.key === "ArrowRight" ? "1" : "-1";
  if ($("notebook").open) { if (!bookScrollMode) act("book", dir); }
  else if (mode === "plan") { if (pageCount > 1) act("change", dir); else return; }
@@ -990,6 +1401,15 @@ $("notebook")?.addEventListener?.("click", e => {
 });
 $("backlogDialog")?.addEventListener?.("click", e => {
  if (e.target === $("backlogDialog")) closeBacklog();
+});
+$("confirmDialog")?.addEventListener?.("click", e => {
+ if (e.target === $("confirmDialog")) closeConfirm(false);
+});
+$("galleryDialog")?.addEventListener?.("click", e => {
+ if (e.target === $("galleryDialog")) closeGallery();
+});
+$("comicZoomDialog")?.addEventListener?.("click", e => {
+ if (e.target === $("comicZoomDialog")) closeComicZoom();
 });
 document.addEventListener("dragstart", e => {
  const a = e.target.closest('[data-do="choose"]');
@@ -1005,7 +1425,8 @@ document.addEventListener("drop", e => {
  }
 });
 function preloadWebStageImages() {
- if (typeof Image === "undefined" || !document.querySelector?.('link[rel="stylesheet"]')) return;
+ if (typeof Image === "undefined") return;
+ if (typeof location !== "undefined" && location.protocol === "file:") return;
  const urls = [
   "assets/stage/chamber.webp",
   "assets/stage/chamber_dusk.webp",
@@ -1031,6 +1452,11 @@ function preloadWebStageImages() {
 }
 
 window.addEventListener("resize", () => { if (mode === "plan") plan(); });
+window.__emperorOnCloudSaveReady = hydrateCloudSave;
+window.__emperorOnCloudSaveAuthChange = () => {
+ if (mode === "intro" && !cachedSave && !cloudSaveLoading) hydrateCloudSave();
+};
+hydrateCloudSave();
 view("intro");
 preloadWebStageImages();
 })();

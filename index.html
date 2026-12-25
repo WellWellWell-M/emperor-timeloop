@@ -31,6 +31,7 @@
  <nav aria-label="游戏控制">
   <button class="tool backlog-btn" id="backlogBtn" data-do="backlog" hidden><svg aria-hidden="true"><use href="#i-log"/></svg>回看</button>
   <button class="tool record" id="recordBtn" data-do="notes"><svg aria-hidden="true"><use href="#i-book"/></svg>记事<span id="noteBadge" class="note-badge" hidden></span></button>
+  <button class="tool gallery-btn" id="galleryBtn" data-do="gallery" hidden>成就<span id="galleryBadge" class="note-badge" hidden></span></button>
   <button class="tool round" id="sound" aria-label="声音" aria-pressed="true" data-do="sound" title="关闭声音"><svg aria-hidden="true"><use href="#i-music"/></svg></button>
   <button class="tool round" id="screen" aria-label="全屏" data-do="screen" title="全屏"><svg aria-hidden="true"><use href="#i-screen"/></svg></button>
   <button class="tool round" id="restart" aria-label="重新开始" data-do="restart" title="重新开始"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
@@ -49,6 +50,8 @@
    <button id="continueBtn" class="primary begin" data-do="continue" hidden><span id="continueLabel">继续轮回</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
    <button id="prologueBtn" class="primary begin" data-do="prologue"><span id="prologueLabel">开启轮回</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
+  <button id="coverGalleryBtn" class="link cover-gallery-btn" data-do="gallery" hidden>成就</button>
+  <p id="coverSaveHint" class="cover-save-hint" role="status" hidden></p>
  </div>
 </section>
 <section class="hide" id="plan">
@@ -107,7 +110,7 @@
     <div id="backdrop"><i class="tod tod-dusk"></i><i class="tod tod-night"></i></div>
     <canvas class="env-particles" id="envParticles" aria-hidden="true"></canvas>
    </div>
-   <div id="portrait" aria-hidden="true"><div id="actorEmperor" class="actor emperor" data-expr="neutral"><div class="actor-rig"><span class="sprite base" data-k="neutral"></span><span class="sprite" data-k="smile"></span><span class="sprite" data-k="pain"></span><span class="sprite blink" data-k="blink"></span><span class="sprite blink" data-k="blink-pain"></span></div></div><div id="actorGirl" class="actor girl" data-expr="neutral"><div class="actor-rig"><span class="sprite base" data-k="neutral"></span><span class="sprite" data-k="smile"></span><span class="sprite" data-k="cold"></span><span class="sprite blink" data-k="blink"></span></div></div></div>
+   <div id="portrait" aria-hidden="true"><div id="actorEmperor" class="actor emperor" data-expr="neutral"><div class="actor-rig"><span class="sprite base" data-k="neutral"></span><span class="sprite" data-k="pensive"></span><span class="sprite" data-k="angry"></span><span class="sprite" data-k="shock"></span><span class="sprite" data-k="smile"></span><span class="sprite" data-k="pain"></span><span class="sprite blink" data-k="blink"></span><span class="sprite blink" data-k="blink-pain"></span><canvas class="rig-acc" id="accEmperor" width="900" height="1200" aria-hidden="true"></canvas></div></div><div id="actorGirl" class="actor girl" data-expr="neutral"><div class="actor-rig"><span class="sprite base" data-k="neutral"></span><span class="sprite" data-k="smile"></span><span class="sprite" data-k="cold"></span><span class="sprite blink" data-k="blink"></span><canvas class="rig-acc" id="accGirl" width="648" height="864" aria-hidden="true"></canvas></div></div></div>
    <canvas class="env-particles env-particles-front" id="envParticlesFront" aria-hidden="true"></canvas>
    <div id="sceneInfo"><div id="moment"></div><h2 id="sceneName" tabindex="-1"></h2></div>
   </div>
@@ -115,6 +118,7 @@
    <div class="speaker"><span id="speaker"></span><i></i><button id="expand" class="link" data-do="expand" hidden>展开已历片段</button></div>
 
    <button id="advance" data-do="forward" aria-label="继续阅读"><span id="story" aria-live="polite" aria-atomic="true"></span></button>
+   <div id="dailyAchBox" class="daily-ach-box" hidden></div>
    <div id="gainToast" role="status" hidden></div>
    <div class="stageNav"><button class="link" data-do="forward" id="next"></button></div>
   </div>
@@ -135,6 +139,24 @@
  <div id="backlogRounds" class="backlog-rounds" role="tablist" aria-label="回合记录"></div>
  <div id="backlogList" class="backlog-list" aria-live="polite"></div>
 </dialog>
+<dialog class="paper confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle">确认重新开始</h2>
+ <p id="confirmMsg"></p>
+ <div class="confirm-actions">
+  <button type="button" class="link" data-do="confirm-cancel">取消</button>
+  <button type="button" class="primary" data-do="confirm-ok">确认重开</button>
+ </div>
+</dialog>
+<dialog class="paper gallery-dialog" id="galleryDialog" aria-labelledby="galleryTitle">
+ <div class="titlebar"><h2 id="galleryTitle">成就</h2><button data-do="gallery-close" aria-label="关闭" class="close" autofocus>×</button></div>
+ <div id="galleryGrid" class="gallery-grid"></div>
+</dialog>
+<dialog class="paper comic-zoom-dialog" id="comicZoomDialog" aria-labelledby="comicZoomTitle">
+ <div class="titlebar"><h2 id="comicZoomTitle"></h2><button data-do="comic-zoom-close" aria-label="关闭" class="close" autofocus>×</button></div>
+ <div class="comic-zoom-body">
+  <img id="comicZoomImg" src="" alt="" draggable="false">
+ </div>
+</dialog>
 <script src="src/lumimaker-audio/lumimaker-audio.js"></script>
 <script src="src/content/catalog.js"></script>
 <script src="src/content/scenes.js"></script>
@@ -146,6 +168,8 @@
 <script src="src/presentation.js"></script>
 <script src="src/live-expression.js"></script>
 <script src="src/stage-motion.js"></script>
+<script src="src/achievements.js"></script>
 <script src="src/backlog.js"></script>
 <script src="src/ui.js"></script>
+<script type="module" src="src/sdk-bridge.js"></script>
 </body></html>

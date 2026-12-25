@@ -8538,7 +8538,7 @@ globalThis.EmperorV03Script = {
   },
   {
    "speaker": "旁白",
-   "text": "她笑着转身扶父亲上了车。",
+   "text": "她说考虑，脸上却没什么思索的神情，笑着转身扶父亲上了车。",
    "focus": "girl",
    "duet": true,
    "place": "street",

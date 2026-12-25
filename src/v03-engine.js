@@ -1178,8 +1178,8 @@ function createEngine() {
     };
     let lines;
     let shouldInsertStreet = false;
+    const isRevealedOut = Boolean(has("trial") && (d.truthRevealedToday || has("truth")));
     if (has("trial")) {
-     const isRevealedOut = Boolean(d.truthRevealedToday || has("truth"));
      const headKey = isRevealedOut
       ? "E12-03::延命后补往别苑·已揭晓"
       : "E12-03::延命后补往别苑·未揭晓";
@@ -1196,14 +1196,28 @@ function createEngine() {
       });
      }
     }
+    let streetStartIdx = -1;
     if (shouldInsertStreet) {
      const preArriveIdx = findAnchor(lines, l => l.text.includes("别苑里人不多，临窗便能望见池子和对岸的柳树"), "E12-03 PRE_ARRIVE");
+     streetStartIdx = preArriveIdx;
      lines = lines.slice(0, preArriveIdx).concat(makeOutStreet(), lines.slice(preArriveIdx));
     }
     lines = normalizeSpeakers(lines, curF.named, "E12-03");
     // docs/28 §1.1: OUT_ARRIVED strictly on arriving at 別苑, NOT on carriage/departure
     const arrivedIdx = findAnchor(lines, l => l.text.includes("别苑里人不多，临窗便能望见池子和对岸的柳树"), "E12-03 OUT_ARRIVED");
     for (let i = arrivedIdx; i < lines.length; i++) lines[i].place = "garden";
+    // docs/39 A01: Outing spatial audio (departure -> street hush -> villa garden-only)
+    const departLineIdx = lines.findIndex(l => l.text.includes("等人齐了，你才吩咐启程"));
+    if (departLineIdx >= 0) {
+     lines[departLineIdx].audioMood = "hush";
+     lines[departLineIdx].audioSe = "se-carriage";
+    }
+    if (streetStartIdx >= 0) {
+     for (let i = streetStartIdx; i < arrivedIdx; i++) lines[i].audioMood = "hush";
+    }
+    if (!isRevealedOut) {
+     for (let i = arrivedIdx; i < lines.length; i++) lines[i].audioMood = "garden-only";
+    }
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
       match: arrivedIdx,
@@ -1710,8 +1724,12 @@ function createEngine() {
     const k17Raw = normalizeSpeakers(cloneLines("K17"), curF.named, "K17");
     const wonIdx = findAnchor(k17Raw, l => l.speaker === "青葙" && l.text.includes("八月初九"), "K17 WON");
     const releaseIdx = findAnchor(k17Raw, l => l.text.includes("除去她在宫中的奴籍"), "K17 RELEASE_GIRL");
+    const packIdx = findAnchor(k17Raw, l => l.text.includes("回去收拾东西"), "K17 PACK");
     const reviewIdx = findAnchor(k17Raw, l => l.text.includes("命刑部重新查一查当年周怀仁那桩案子"), "K17 REVIEW_START");
+    const gateIdx = findAnchor(k17Raw, l => l.text.includes("一路送到宫门"), "K17 GATE");
     const departIdx = findAnchor(k17Raw, l => l.text.includes("车帘落下"), "K17 DEPART");
+    for (let i = packIdx + 1; i < gateIdx; i++) { k17Raw[i].duet = false; k17Raw[i].focus = "emperor"; }
+    for (let i = departIdx; i < k17Raw.length; i++) { k17Raw[i].duet = false; k17Raw[i].focus = "emperor"; }
     for (let i = 0; i < wonIdx; i++) k17Raw[i].audioMood = "hush";
     for (let i = wonIdx; i < k17Raw.length; i++) k17Raw[i].audioMood = "end";
     k17Raw[departIdx].audioSe = "se-carriage";
@@ -1743,7 +1761,26 @@ function createEngine() {
     ]);
     pushScene(scenes, "K17", "清晨", "清晨", stampedK17, { afterDone: true });
 
-    // Blackout title-card transition between K17 (八月初九) and silent locked Round 1 flashback schedule
+    ledger.push(["下午", has("deep") ? "周怀仁合参旧案、亲历所见及现今病况施治。青葙补述延命后的详细病程。" : "周怀仁合参旧案、亲历所见及现今病况施治。"]);
+    ledger.push(["入夜", "病势逐渐缓解，熬过子时。"]);
+    ledger.push(["清晨", "醒在八月初九。除去青葙奴籍，命刑部重查旧案，父女二人一道离宫。"]);
+
+    const finaleDailyLine = {
+     speaker: "",
+     text: "",
+     ledger: ledger.slice(),
+     place: "chamber",
+     time: "八月初九",
+     shade: "daily",
+     focus: "none",
+     duet: false
+    };
+    const stampedFinaleDaily = stampScene([finaleDailyLine], curF, curToday, baseHistCount + 1, [], {
+     header: { headerDate: "八月初九", headerLimit: "初九 · 生机", headerBroken: true }
+    });
+    pushScene(scenes, "daily", "八月初九", "八月初九", stampedFinaleDaily, { afterDone: true, isFinaleDaily: true });
+
+    // Blackout title-card transition between 八月初九 settlement and silent locked Round 1 flashback schedule
     const fbIntroLine = {
      speaker: "",
      text: "八月初八 · 第一回",
@@ -1792,10 +1829,6 @@ function createEngine() {
      header: { headerDate: "八月初八", headerLimit: "第一回 · 回溯", headerBroken: false }
     });
     pushScene(scenes, "K18", "第一回", "第一回", stampedK18, { afterDone: true, isFlashback: true });
-
-    ledger.push(["下午", has("deep") ? "周怀仁合参旧案、亲历所见及现今病况施治。青葙补述延命后的详细病程。" : "周怀仁合参旧案、亲历所见及现今病况施治。"]);
-    ledger.push(["入夜", "病势逐渐缓解，熬过子时。"]);
-    ledger.push(["清晨", "醒在八月初九。除去青葙奴籍，命刑部重查旧案，父女二人一道离宫。"]);
     return;
    }
 
@@ -2012,7 +2045,7 @@ function createEngine() {
    if (has("pardon") && !has("truth") && !d.truthRevealedToday && am !== "pardon" && pm !== "pardon" && !s.seen.pardonEchoPlayed) {
     s.seen.pardonEchoPlayed = true;
     const echoLines = stampScene(
-     normalizeSpeakers(cloneSlot("PARDON_ECHO", { time: "日暮", place: duskPlace, shade: "dusk", duet: true }), curF.named, "pardon_echo"),
+     normalizeSpeakers(cloneSlot("PARDON_ECHO", { time: "日暮", place: duskPlace, shade: "dusk", duet: true, audioMood: "hush" }), curF.named, "pardon_echo"),
      curF, curToday, baseHistCount
     );
     pushScene(scenes, "pardon_echo", "日暮", "日暮", echoLines);
@@ -2047,6 +2080,7 @@ function createEngine() {
     const xuConfirmIdx = findAnchor(k07Raw, l => l.text.includes("戌时了"), "K07 audio confirm");
     for (let i = 0; i < xuConfirmIdx; i++) k07Raw[i].audioMood = "crisis";
     for (let i = xuConfirmIdx; i < k07Raw.length; i++) k07Raw[i].audioMood = "ease-night";
+    k07Raw[xuConfirmIdx].audioMe = "me-turn";
     for (let i = xuIdx; i < k07Raw.length; i++) {
      k07Raw[i].time = "戌时";
      k07Raw[i].shade = "lamplight";
@@ -2203,8 +2237,13 @@ function createEngine() {
      const sickKey = d.sawDoctor
       ? "E12-04::病发｜有太医在宫外"
       : (d.wentOut ? "E12-04::病发｜无医在别苑" : "E12-04::病发｜无太医在场");
-     lines = cloneLines("E12-04::共见短对话B", { time: "日暮", place: duskPlace, shade: "dusk", duet: true })
-      .concat(cloneLines(sickKey, { time: "酉时", place: duskPlace, shade: "dusk", duet: true }));
+     const waitMood = (d.wentOut && !d.sawDoctor) ? "hush" : "crisis";
+     const waitLines = cloneLines("E12-04::共见短对话B", { time: "日暮", place: duskPlace, shade: "dusk", duet: true, audioMood: waitMood });
+     const sickLines = cloneLines(sickKey, { time: "酉时", place: duskPlace, shade: "dusk", duet: true });
+     for (let i = 0; i < sickLines.length; i++) {
+      sickLines[i].audioMood = sickLines[i].cue === "fall" ? "hush" : "crisis";
+     }
+     lines = waitLines.concat(sickLines);
      if (d.sawDoctor) {
       lines = lines.concat(cloneLines("G::通用日暮", { place: duskPlace }).slice(-1));
      }
@@ -2234,7 +2273,7 @@ function createEngine() {
     s.pending.prevRescueNoTreat = true;
     s.prevRescueNoTreatHint = true;
     const lines = normalizeSpeakers(
-     cloneLines("E16-05::F", { place: "chamber", duet: true }),
+     cloneLines("E16-05::F", { place: "chamber", duet: true, audioMood: "hush" }),
      curF.named, "E16-05F"
     );
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
@@ -2259,6 +2298,9 @@ function createEngine() {
      if (rep.length) lines = rep.concat(lines.slice(2));
     }
     lines = normalizeSpeakers(lines, curF.named, "G_reveal");
+    for (let i = 0; i < lines.length; i++) {
+     lines[i].audioMood = lines[i].cue === "fall" ? "hush" : "truth";
+    }
     const extra = duskExtraNotice();
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
@@ -2289,6 +2331,7 @@ function createEngine() {
      rawDusk = cloneLines("G::通用日暮", { time: "日暮", place: duskPlace, shade: "dusk", duet: true });
     }
     const lines = normalizeSpeakers(rawDusk, curF.named, "G_dusk");
+    for (let i = 0; i < lines.length; i++) lines[i].audioMood = "hush";
     const extra = duskExtraNotice();
     const stamped = stampScene(lines, curF, curToday, baseHistCount, [
      {
