@@ -290,10 +290,19 @@ h1{position:relative;margin:0;line-height:0}
  .daily .ledger-row dd{font-size:15px;line-height:1.7}
 }
 @media(max-width:719px) and (min-height:501px){
- #portrait .actor{height:min(82%,138vw);bottom:0;top:auto;left:50%}
- #portrait.duet .actor{display:none}
- #portrait.duet.focus-emperor .emperor,
- #portrait.duet.focus-girl .girl{display:block;left:50%!important;height:min(82%,138vw);bottom:0;top:auto;transform:translate3d(-50%,0,0)!important;filter:brightness(1) saturate(1) drop-shadow(0 10px 24px #0b181766)!important;z-index:2}
+ #backdrop.chamber,#backdrop.chamber .tod{background-position:90% center}
+ #portrait .actor{height:min(80%,130vw);bottom:0;top:auto;left:50%}
+ #portrait.duet .actor{display:block;height:min(68%,94vw);bottom:0;top:auto}
+ #portrait.duet .girl{left:26%;height:min(66%,91vw)}
+ #portrait.duet .emperor{left:74%}
+ #portrait.duet.pos-close .girl{left:31%}
+ #portrait.duet.pos-close .emperor{left:69%}
+ #portrait.duet.pos-apart .girl{left:23%}
+ #portrait.duet.pos-apart .emperor{left:77%}
+ #portrait.duet.focus-emperor .emperor:not(.pain-settle),
+ #portrait.duet.focus-girl .girl{transform:translate3d(-50%,-4px,0) scale(1.02);filter:brightness(1) saturate(1) drop-shadow(0 10px 24px #0b181766);z-index:2}
+ #portrait.duet.focus-girl .emperor:not(.pain-settle),
+ #portrait.duet.focus-emperor .girl{transform:translate3d(-50%,4px,0) scale(.96);filter:brightness(.7) saturate(.8) drop-shadow(0 8px 18px #0b181755);z-index:1}
  .stageNav button{min-height:36px}
 }
 @media(max-height:500px){
@@ -1183,6 +1192,23 @@ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase
  }
  body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar #sound{margin-left:6px}
  body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar #sound::before{left:-4px;height:13px}
+}
+@media(max-width:520px){
+ #bar{padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+ .brand{flex-direction:column;align-items:flex-start;gap:1px;letter-spacing:.05em}
+ #headDate{font-size:13.5px;line-height:1.15}
+ .hour{font-size:10.5px;line-height:1.1;padding-left:0;border-left:none;opacity:.88}
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar nav{gap:1px;flex-shrink:1;min-width:0}
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar :is(.backlog-btn,.record,.gallery-btn){
+  padding:0 6px;font-size:12.5px;letter-spacing:.02em;gap:3px;height:32px;min-height:32px;
+ }
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar .tool.round{
+  width:30px;height:30px;min-height:30px;
+ }
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar .tool svg{width:16px;height:16px}
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar #sound{margin-left:4px}
+ body:is([data-phase=prologue],[data-phase=read],[data-phase=morning],[data-phase=end],[data-phase=plan]) #bar #sound::before{left:-2px;height:12px}
+ .note-badge{font-size:10px;padding:0 3px;line-height:1.35}
 }
 
 /* Schedule 2-slot proportional sizing & aligned titlebars on desktop */
